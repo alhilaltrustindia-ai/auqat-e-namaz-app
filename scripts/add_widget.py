@@ -26,6 +26,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -63,8 +65,11 @@ public class PrayerWidget extends AppWidgetProvider {
         if (nastaliq == null) nastaliq = Typeface.DEFAULT_BOLD;
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(Color.parseColor("#06392B"));
+        p.setShader(new LinearGradient(0, 0, 0, H,
+                new int[]{Color.parseColor("#0B5C43"), Color.parseColor("#06392B"), Color.parseColor("#04281E")},
+                null, Shader.TileMode.CLAMP));
         c.drawRoundRect(new RectF(4, 4, W - 4, H - 4), 48, 48, p);
+        p.setShader(null);
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); p.setColor(Color.parseColor("#C9A227"));
         c.drawRoundRect(new RectF(6, 6, W - 6, H - 6), 48, 48, p);
         p.setStyle(Paint.Style.FILL);
@@ -77,37 +82,37 @@ public class PrayerWidget extends AppWidgetProvider {
         int next = TIMES[nextIdx] + (nextIdx == 0 && now >= TIMES[4] ? 1440 : 0);
         float pct = Math.max(0, Math.min(1, (now - prev) / (float) (next - prev)));
 
-        float y = 105;
-        center(c, p, nastaliq, "اوقاتِ نماز کا چارٹ", 58, "#F3D97B", W / 2f, y); y += 88;
-        center(c, p, nastaliq, "مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم", 36, "#FFFFFF", W / 2f, y); y += 76;
-        center(c, p, Typeface.DEFAULT, "ہوڈل روڈ، نوح میوات، ہریانہ، الہند", 32, "#D8EFE4", W / 2f, y); y += 72;
-        center(c, p, Typeface.DEFAULT_BOLD, "یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے", 32, "#F3D97B", W / 2f, y); y += 78;
+        float y = 118;
+        center(c, p, nastaliq, "اوقاتِ نماز کا چارٹ", 66, "#F3D97B", W / 2f, y); y += 96;
+        center(c, p, nastaliq, "مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم", 42, "#FFFFFF", W / 2f, y); y += 74;
+        center(c, p, Typeface.DEFAULT, "ہوڈل روڈ، نوح میوات، ہریانہ، الہند", 34, "#D8EFE4", W / 2f, y); y += 70;
+        center(c, p, Typeface.DEFAULT_BOLD, "یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے", 34, "#F3D97B", W / 2f, y); y += 76;
         int rh = remain / 60, rm = remain % 60;
         String remainText = rh > 0 ? rh + " گھنٹے " + rm + " منٹ" : rm + " منٹ";
-        center(c, p, Typeface.DEFAULT, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText, 34, "#FFFFFF", W / 2f, y); y += 34;
+        center(c, p, Typeface.DEFAULT, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText, 36, "#FFFFFF", W / 2f, y); y += 36;
         p.setColor(Color.parseColor("#38FFFFFF"));
         c.drawRoundRect(new RectF(50, y, W - 50, y + 12), 6, 6, p);
         p.setColor(Color.parseColor("#F3D97B"));
         c.drawRoundRect(new RectF(W - 50 - (W - 100) * pct, y, W - 50, y + 12), 6, 6, p);
-        y += 42;
+        y += 44;
 
-        float stripH = 132, gap = 18;
+        float stripH = 140, gap = 16;
         for (int i = 0; i < 5; i++) {
-            RectF r = new RectF(42, y, W - 42, y + stripH);
+            RectF r = new RectF(36, y, W - 36, y + stripH);
             p.setColor(Color.parseColor(i == nextIdx ? "#47C9A227" : "#1AFFFFFF"));
             c.drawRoundRect(r, 30, 30, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2);
             p.setColor(Color.parseColor(i == nextIdx ? "#F3D97B" : "#59F3D97B"));
             c.drawRoundRect(r, 30, 30, p);
             p.setStyle(Paint.Style.FILL);
-            text(c, p, Typeface.DEFAULT_BOLD, NAMES[i], 46, "#FFFFFF", W - 80, y + 82, Paint.Align.RIGHT);
-            text(c, p, Typeface.DEFAULT_BOLD, LABELS[i], 52, "#FFFFFF", W / 2f, y + 84, Paint.Align.CENTER);
-            text(c, p, Typeface.DEFAULT, "یاددہانی", 26, "#F3D97B", 80, y + 48, Paint.Align.LEFT);
-            text(c, p, Typeface.DEFAULT, REMINDERS[i], 30, "#D8EFE4", 80, y + 92, Paint.Align.LEFT);
+            text(c, p, Typeface.DEFAULT_BOLD, NAMES[i], 52, "#FFFFFF", W - 72, y + 90, Paint.Align.RIGHT);
+            text(c, p, Typeface.DEFAULT_BOLD, LABELS[i], 58, "#FFFFFF", W / 2f, y + 92, Paint.Align.CENTER);
+            text(c, p, Typeface.DEFAULT, "یاددہانی", 28, "#F3D97B", 72, y + 50, Paint.Align.LEFT);
+            text(c, p, Typeface.DEFAULT, REMINDERS[i], 33, "#D8EFE4", 72, y + 98, Paint.Align.LEFT);
             y += stripH + gap;
         }
-        center(c, p, Typeface.DEFAULT, "آخری اپڈیٹ: 20 دسمبر 2026", 30, "#D8EFE4", W / 2f, y + 44);
-        center(c, p, Typeface.DEFAULT_BOLD, "محمد ذاکر ساحل", 38, "#F3D97B", W / 2f, y + 104);
+        center(c, p, Typeface.DEFAULT, "آخری اپڈیٹ: 20 دسمبر 2026", 32, "#D8EFE4", W / 2f, y + 42);
+        center(c, p, Typeface.DEFAULT_BOLD, "محمد ذاکر ساحل", 40, "#F3D97B", W / 2f, y + 98);
         return bmp;
     }
 
