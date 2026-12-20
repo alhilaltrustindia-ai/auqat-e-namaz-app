@@ -55,7 +55,7 @@ public class PrayerWidget extends AppWidgetProvider {
     }
 
     private Bitmap draw(Context context) {
-        int W = 900, H = 1380;
+        int W = 900, H = 1440;
         Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         Typeface nastaliq = null;
@@ -107,7 +107,7 @@ public class PrayerWidget extends AppWidgetProvider {
             y += stripH + gap;
         }
         center(c, p, Typeface.DEFAULT, "آخری اپڈیٹ: 20 دسمبر 2026", 30, "#D8EFE4", W / 2f, y + 44);
-        center(c, p, nastaliq, "محمد ذاکر ساحل", 40, "#F3D97B", W / 2f, y + 108);
+        center(c, p, Typeface.DEFAULT_BOLD, "محمد ذاکر ساحل", 38, "#F3D97B", W / 2f, y + 104);
         return bmp;
     }
 
