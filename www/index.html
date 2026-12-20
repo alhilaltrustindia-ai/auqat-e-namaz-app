@@ -80,7 +80,7 @@
   <div id="strips"></div>
   <div class="foot">
     <div>آخری اپڈیٹ: <span id="updated"></span></div>
-    <div class="name">محمد ذاکر ساحل</div>
+    <div class="name" id="waName" style="cursor:pointer">محمد ذاکر ساحل</div>
   </div>
 </main>
 <div class="modal" id="fbModal"><div class="box">
@@ -315,6 +315,7 @@ document.getElementById("fbSend").onclick=async()=>{
   }
 };
 
+document.getElementById("waName").onclick=()=>{window.open("https://wa.me/919813750532","_system");};
 load();
 setInterval(render, 30000);
 </script>
