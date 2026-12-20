@@ -48,7 +48,7 @@ public class PrayerWidget extends AppWidgetProvider {
             int pct = (int) Math.max(0, Math.min(100, (now - prev) * 100.0 / (next - prev)));
             views.setProgressBar(R.id.w_progress, 100, pct, false);
             int rh = remain / 60, rm = remain % 60;
-            String remainText = rh > 0 ? "\u200F" + rh + " گھنٹے " + rm + " منٹ\u200F" : "\u200F" + rm + " منٹ\u200F";
+            String remainText = rh > 0 ? "\u2067" + rh + " گھنٹے " + rm + " منٹ\u2069" : "\u2067" + rm + " منٹ\u2069";
             views.setTextViewText(R.id.w_next, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText);
 
             for (int i = 0; i < NAMES.length; i++) {
@@ -77,12 +77,14 @@ def strip(i):
         'android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" '
         'android:background="@drawable/strip_bg" android:gravity="center_vertical" '
         'android:orientation="horizontal" android:paddingLeft="14dp" android:paddingRight="14dp">\n'
-        '        <TextView android:id="@+id/w_r%d" android:layout_width="0dp" android:layout_height="wrap_content" '
-        'android:layout_weight="1" android:gravity="left" android:textColor="#D8EFE4" android:textSize="12sp" />\n'
+        '        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">\n'
+        '            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="یاددہانی" android:textColor="#F3D97B" android:textSize="11sp" />\n'
+        '            <TextView android:id="@+id/w_r%d" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D8EFE4" android:textSize="13sp" />\n'
+        '        </LinearLayout>\n'
         '        <TextView android:id="@+id/w_t%d" android:layout_width="0dp" android:layout_height="wrap_content" '
-        'android:layout_weight="1" android:gravity="center" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />\n'
+        'android:layout_weight="1" android:gravity="center" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" />\n'
         '        <TextView android:id="@+id/w_n%d" android:layout_width="0dp" android:layout_height="wrap_content" '
-        'android:layout_weight="1" android:gravity="right" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />\n'
+        'android:layout_weight="1" android:gravity="right" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />\n'
         '    </LinearLayout>' % (i, i, i, i)
     )
 
