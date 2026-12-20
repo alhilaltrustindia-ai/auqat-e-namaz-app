@@ -25,7 +25,11 @@ public class PrayerWidget extends AppWidgetProvider {
     private static final String[] NAMES = {"فجر", "ظہر", "عصر", "مغرب", "عشاء"};
     private static final int[] TIMES = {6 * 60 + 40, 14 * 60, 16 * 60 + 15, 17 * 60 + 35, 19 * 60 + 45};
     private static final String[] LABELS = {"6:40 AM", "2:00 PM", "4:15 PM", "5:35 PM", "7:45 PM"};
-    private static final int[] ROW_IDS = {R.id.w_row0, R.id.w_row1, R.id.w_row2, R.id.w_row3, R.id.w_row4};
+    private static final int[] NAME_IDS = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4};
+    private static final int[] TIME_IDS = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4};
+    private static final int[] REM_IDS = {R.id.w_r0, R.id.w_r1, R.id.w_r2, R.id.w_r3, R.id.w_r4};
+    private static final int[] STRIP_IDS = {R.id.w_s0, R.id.w_s1, R.id.w_s2, R.id.w_s3, R.id.w_s4};
+    private static final String[] REMINDERS = {"6:30 • 6:35", "1:50 • 1:55", "4:05 • 4:10", "5:25 • 5:30", "7:35 • 7:40"};
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
@@ -39,13 +43,20 @@ public class PrayerWidget extends AppWidgetProvider {
             for (int i = 0; i < TIMES.length; i++) {
                 if (TIMES[i] > now) { nextIdx = i; remain = TIMES[i] - now; break; }
             }
+            int prev = nextIdx == 0 ? TIMES[TIMES.length - 1] - 1440 : TIMES[nextIdx - 1];
+            int next = TIMES[nextIdx] + (nextIdx == 0 && now >= TIMES[TIMES.length - 1] ? 1440 : 0);
+            int pct = (int) Math.max(0, Math.min(100, (now - prev) * 100.0 / (next - prev)));
+            views.setProgressBar(R.id.w_progress, 100, pct, false);
             int rh = remain / 60, rm = remain % 60;
             String remainText = rh > 0 ? rh + " گھنٹہ " + rm + " منٹ" : rm + " منٹ";
             views.setTextViewText(R.id.w_next, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText);
 
             for (int i = 0; i < NAMES.length; i++) {
-                views.setTextViewText(ROW_IDS[i], NAMES[i] + "   " + LABELS[i]);
-                views.setTextColor(ROW_IDS[i], i == nextIdx ? 0xFFF3D97B : 0xFFFFFFFF);
+                views.setTextViewText(NAME_IDS[i], NAMES[i]);
+                views.setTextViewText(TIME_IDS[i], LABELS[i]);
+                views.setTextViewText(REM_IDS[i], REMINDERS[i]);
+                views.setInt(STRIP_IDS[i], "setBackgroundResource",
+                        i == nextIdx ? R.drawable.strip_bg_active : R.drawable.strip_bg);
             }
 
             Intent intent = new Intent(context, MainActivity.class);
@@ -60,12 +71,22 @@ public class PrayerWidget extends AppWidgetProvider {
 }
 '''
 
-rows = "\n".join(
-    '    <TextView android:id="@+id/w_row%d" android:layout_width="match_parent" '
-    'android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" '
-    'android:textSize="16sp" android:paddingTop="3dp" android:paddingBottom="3dp" />' % i
-    for i in range(5)
-)
+def strip(i):
+    return (
+        '    <LinearLayout android:id="@+id/w_s%d" android:layout_width="match_parent" '
+        'android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" '
+        'android:background="@drawable/strip_bg" android:gravity="center_vertical" '
+        'android:orientation="horizontal" android:paddingLeft="14dp" android:paddingRight="14dp">\n'
+        '        <TextView android:id="@+id/w_r%d" android:layout_width="0dp" android:layout_height="wrap_content" '
+        'android:layout_weight="1" android:gravity="left" android:textColor="#D8EFE4" android:textSize="12sp" />\n'
+        '        <TextView android:id="@+id/w_t%d" android:layout_width="0dp" android:layout_height="wrap_content" '
+        'android:layout_weight="1" android:gravity="center" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />\n'
+        '        <TextView android:id="@+id/w_n%d" android:layout_width="0dp" android:layout_height="wrap_content" '
+        'android:layout_weight="1" android:gravity="right" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />\n'
+        '    </LinearLayout>' % (i, i, i, i)
+    )
+
+rows = "\n".join(strip(i) for i in range(5))
 
 layout = '''<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -100,6 +121,15 @@ layout = '''<?xml version="1.0" encoding="utf-8"?>
         android:paddingBottom="6dp"
         android:textColor="#F3D97B"
         android:textSize="14sp" />
+
+    <ProgressBar
+        android:id="@+id/w_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:max="100"
+        android:progress="0"
+        android:progressDrawable="@drawable/widget_progress" />
 
 ''' + rows + '''
 
@@ -142,6 +172,39 @@ with open(RES + "/xml/widget_prayer_info.xml", "w") as f:
     f.write(info)
 with open(RES + "/drawable/widget_bg.xml", "w") as f:
     f.write(bg)
+
+strip_bg = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="14dp" />
+    <solid android:color="#1AFFFFFF" />
+    <stroke android:width="1dp" android:color="#59F3D97B" />
+</shape>
+"""
+strip_bg_active = strip_bg.replace("#1AFFFFFF", "#47C9A227").replace("#59F3D97B", "#F3D97B")
+progress = """<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="99dp" />
+            <solid android:color="#38FFFFFF" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="99dp" />
+                <solid android:color="#F3D97B" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>
+"""
+with open(RES + "/drawable/strip_bg.xml", "w") as f:
+    f.write(strip_bg)
+with open(RES + "/drawable/strip_bg_active.xml", "w") as f:
+    f.write(strip_bg_active)
+with open(RES + "/drawable/widget_progress.xml", "w") as f:
+    f.write(progress)
 
 manifest_path = "android/app/src/main/AndroidManifest.xml"
 with open(manifest_path) as f:
