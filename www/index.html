@@ -9,7 +9,7 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:#04291e;color:#fff;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:14px}
-  .chart{width:100%;max-width:460px;background:linear-gradient(165deg,#0a5c40,#06392b 60%,#04291e);border:2px solid #c9a227;border-radius:22px;padding:20px 22px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .chart{position:relative;width:100%;max-width:460px;background:linear-gradient(165deg,#0a5c40,#06392b 60%,#04291e);border:2px solid #c9a227;border-radius:22px;padding:20px 22px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
   h1{font-family:"Noto Nastaliq Urdu",serif;font-size:30px;line-height:2;text-align:center;color:#f3d97b}
   .mosque{font-family:"Noto Nastaliq Urdu",serif;font-size:19px;line-height:2.1;text-align:center}
   .address{text-align:center;font-size:15px;line-height:1.7;color:#d8efe4}
@@ -26,10 +26,35 @@
   .premind small{display:block;direction:rtl;text-align:left;color:#f3d97b;font-size:12px}
   .foot{text-align:center;margin-top:14px;font-size:13px;color:#d8efe4;line-height:1.8}
   .name{font-size:17px;font-weight:700;color:#f3d97b;line-height:1.8}
+
+  .dots{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.12);color:#f3d97b;font-size:24px;line-height:1;cursor:pointer}
+  .menu{position:absolute;top:56px;inset-inline-end:12px;background:#0a4a36;border:1px solid #c9a227;border-radius:14px;overflow:hidden;display:none;z-index:5;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .menu.open{display:block}
+  .menu button{display:block;width:100%;text-align:right;background:none;border:none;color:#fff;font-family:inherit;font-size:16px;line-height:1.7;padding:12px 18px;cursor:pointer}
+  .menu button+button{border-top:1px solid rgba(255,255,255,.15)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+  .modal.open{display:flex}
+  .box{background:#0a4a36;border:2px solid #c9a227;border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;line-height:1.9;font-size:16px}
+  .box h2{font-family:"Noto Nastaliq Urdu",serif;color:#f3d97b;font-size:22px;line-height:2}
+  .box .big{font-size:22px;font-weight:700;color:#f3d97b}
+  .box button{margin-top:14px;background:#c9a227;border:none;border-radius:10px;padding:9px 30px;font-family:inherit;font-size:16px;font-weight:700;color:#06392b;cursor:pointer}
+
+  .erow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .erow label{font-size:17px;font-weight:700}
+  .erow input{font-family:inherit;font-size:17px;padding:7px 10px;border-radius:9px;border:1px solid #c9a227;background:#06392b;color:#fff;direction:ltr}
+  .box .ghost{background:none;border:1px solid #c9a227;color:#f3d97b;margin-inline-start:8px}
 </style>
 </head>
 <body>
 <main class="chart">
+  <button class="dots" id="dots" aria-label="مینو">⋮</button>
+  <div class="menu" id="menu">
+    <button id="mShare">شیئر کریں</button>
+    <button id="mScreen">اسکرین پر لگائیں</button>
+    <button id="mEdit">اوقات تبدیل کریں</button>
+    <button id="mAbout">بنانے والے کے بارے میں</button>
+  </div>
+
   <h1>اوقاتِ نماز کا چارٹ</h1>
   <div class="mosque" id="mosque"></div>
   <div class="address" id="address"></div>
@@ -44,6 +69,20 @@
     <div class="name">محمد ذاکر ساحل</div>
   </div>
 </main>
+<div class="modal" id="editModal"><div class="box">
+  <h2>اوقات تبدیل کریں</h2>
+  <div id="editRows"></div>
+  <button id="editSave">محفوظ کریں</button>
+  <button id="editReset" class="ghost">اصل اوقات</button>
+  <button id="editClose" class="ghost">بند کریں</button>
+</div></div>
+
+<div class="modal" id="modal"><div class="box">
+  <h2 id="modalTitle"></h2>
+  <div id="modalBody"></div>
+  <button id="modalClose">بند کریں</button>
+</div></div>
+
 <script>
 const FALLBACK = {
   mosque: "مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم",
@@ -59,6 +98,7 @@ const FALLBACK = {
 };
 const TIMES_URL = "https://raw.githubusercontent.com/alhilaltrustindia-ai/auqat-e-namaz-app/main/www/times.json";
 let data = FALLBACK;
+
 function mins(t){ const [h,m]=t.split(":").map(Number); return h*60+m; }
 function fmt(t){
   let [h,m]=t.split(":").map(Number);
@@ -124,17 +164,65 @@ async function scheduleNotifications(){
       }
     }
     await LN.schedule({ notifications: list });
-  }catch(e){}
+  }catch(e){ /* notifications are best-effort */ }
 }
 async function load(){
+  try{ const c=localStorage.getItem("customTimes"); if(c){ data=JSON.parse(c); render(); scheduleNotifications(); return; } }catch(e){}
   render();
   try{
     const r = await fetch(TIMES_URL, {cache:"no-store"});
     if(r.ok){ const j = await r.json(); if(j && j.prayers) data = j; }
-  }catch(e){}
+  }catch(e){ /* offline: keep embedded times */ }
   render();
   scheduleNotifications();
 }
+
+const menu=document.getElementById("menu");
+document.getElementById("dots").onclick=e=>{e.stopPropagation();menu.classList.toggle("open");};
+document.addEventListener("click",()=>menu.classList.remove("open"));
+const modal=document.getElementById("modal");
+function showModal(title,body){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=body;
+  modal.classList.add("open");
+}
+document.getElementById("modalClose").onclick=()=>modal.classList.remove("open");
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove("open");};
+document.getElementById("mShare").onclick=async()=>{
+  const text="🕌 اوقاتِ نماز کا چارٹ\nمسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم، نوح\nچارٹ دیکھنے کے لیے لنک کھولیں:\nhttps://muse.ai/s/wqti-nmz-kh-chrtt-xbxl6xzxjpwxlxj51/CA8QLgbiT8GZDkBaypIIjWhdnn6qKTK9e-4dZfwsfj4\n— محمد ذاکر ساحل";
+  try{
+    const Share=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+    if(Share){ await Share.share({title:"اوقاتِ نماز کا چارٹ",text}); return; }
+    if(navigator.share){ await navigator.share({title:"اوقاتِ نماز کا چارٹ",text}); return; }
+    await navigator.clipboard.writeText(text);
+    showModal("شیئر کریں","پیغام copy ہو گیا ہے، جہاں چاہیں paste کر کے بھیج دیں۔");
+  }catch(e){}
+};
+document.getElementById("mScreen").onclick=()=>{
+  showModal("اسکرین پر لگائیں","ایپ کا icon آپ کے موبائل کی اسکرین پر لگا ہوا ہے۔<br>اگر نظر نہ آئے تو ایپس کی فہرست میں <b>اوقاتِ نماز</b> کو دیر تک دبائیں اور اسکرین پر کھینچ لائیں۔");
+};
+document.getElementById("mAbout").onclick=()=>{
+  showModal("بنانے والے کے بارے میں",'<div class="big">محمد ذاکر ساحل</div>مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم<br>ہوڈل روڈ، نوح میوات، ہریانہ، الہند');
+};
+
+const editModal=document.getElementById("editModal");
+document.getElementById("mEdit").onclick=()=>{
+  document.getElementById("editRows").innerHTML=data.prayers.map((p,i)=>
+    '<div class="erow"><label>'+p.name+'</label><input type="time" id="et'+i+'" value="'+p.time+'"></div>').join("");
+  editModal.classList.add("open");
+};
+document.getElementById("editClose").onclick=()=>editModal.classList.remove("open");
+document.getElementById("editSave").onclick=()=>{
+  data.prayers=data.prayers.map((p,i)=>({name:p.name,time:document.getElementById("et"+i).value||p.time}));
+  try{ localStorage.setItem("customTimes",JSON.stringify(data)); }catch(e){}
+  editModal.classList.remove("open"); render(); scheduleNotifications();
+  showModal("اوقات تبدیل کریں","نئے اوقات محفوظ ہو گئے ہیں اور یاددہانی بھی انہی کے مطابق آئے گی۔");
+};
+document.getElementById("editReset").onclick=()=>{
+  try{ localStorage.removeItem("customTimes"); }catch(e){}
+  data=JSON.parse(JSON.stringify(FALLBACK));
+  editModal.classList.remove("open"); load();
+};
 load();
 setInterval(render, 30000);
 </script>
