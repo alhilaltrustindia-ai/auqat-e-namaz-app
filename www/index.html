@@ -57,6 +57,8 @@
     <button id="mShare">شیئر کریں</button>
     <button id="mScreen">ویجٹ لگائیں</button>
     <button id="mEdit">اوقات تبدیل کریں</button>
+    <button id="mRefresh">ریفریش کریں</button>
+    <button id="mUpdate">اپڈیٹ چیک کریں</button>
     <button id="mFeedback">رائے دیں</button>
     <button id="mAbout">بنانے والے کے بارے میں</button>
   </div>
@@ -266,6 +268,32 @@ document.getElementById("fbSend").onclick=async()=>{
     await navigator.clipboard.writeText(text);
     showModal("رائے دیں","آپ کی رائے copy ہو گئی ہے، محمد ذاکر ساحل کو بھیج دیں۔ جزاکم اللّٰہ");
   }catch(e){}
+};
+
+const APP_VERSION="1.2.0";
+document.getElementById("mRefresh").onclick=async()=>{
+  try{
+    const c=localStorage.getItem("customTimes");
+    if(!c){
+      const r=await fetch(TIMES_URL,{cache:"no-store"});
+      if(r.ok){ const j=await r.json(); if(j&&j.prayers) data=j; }
+    }
+  }catch(e){}
+  render(); scheduleNotifications();
+  showModal("ریفریش کریں","چارٹ تازہ ہو گیا ہے۔<br>آخری اپڈیٹ: "+data.updated);
+};
+document.getElementById("mUpdate").onclick=async()=>{
+  try{
+    const r=await fetch("https://raw.githubusercontent.com/alhilaltrustindia-ai/auqat-e-namaz-app/main/www/version.json",{cache:"no-store"});
+    const j=await r.json();
+    if(j.version && j.version!==APP_VERSION){
+      showModal("اپڈیٹ چیک کریں","نئی اپڈیٹ دستیاب ہے: <b>"+j.version+"</b><br>موجودہ ورژن: "+APP_VERSION+"<br>نئی ایپ محمد ذاکر ساحل سے حاصل کریں۔");
+    }else{
+      showModal("اپڈیٹ چیک کریں","آپ کے پاس تازہ ترین ورژن ہے: <b>"+APP_VERSION+"</b>");
+    }
+  }catch(e){
+    showModal("اپڈیٹ چیک کریں","انٹرنیٹ سے رابطہ نہیں ہو سکا۔ موجودہ ورژن: <b>"+APP_VERSION+"</b>");
+  }
 };
 load();
 setInterval(render, 30000);
