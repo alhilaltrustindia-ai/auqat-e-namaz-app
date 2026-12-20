@@ -55,7 +55,7 @@ public class PrayerWidget extends AppWidgetProvider {
     }
 
     private Bitmap draw(Context context) {
-        int W = 900, H = 1150;
+        int W = 900, H = 1320;
         Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         Typeface nastaliq = null;
@@ -77,11 +77,11 @@ public class PrayerWidget extends AppWidgetProvider {
         int next = TIMES[nextIdx] + (nextIdx == 0 && now >= TIMES[4] ? 1440 : 0);
         float pct = Math.max(0, Math.min(1, (now - prev) / (float) (next - prev)));
 
-        float y = 95;
-        center(c, p, nastaliq, "اوقاتِ نماز کا چارٹ", 58, "#F3D97B", W / 2f, y); y += 72;
-        center(c, p, nastaliq, "مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم", 36, "#FFFFFF", W / 2f, y); y += 58;
-        center(c, p, nastaliq, "ہوڈل روڈ، نوح میوات، ہریانہ، الہند", 32, "#D8EFE4", W / 2f, y); y += 54;
-        center(c, p, nastaliq, "یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے", 32, "#F3D97B", W / 2f, y); y += 62;
+        float y = 105;
+        center(c, p, nastaliq, "اوقاتِ نماز کا چارٹ", 58, "#F3D97B", W / 2f, y); y += 88;
+        center(c, p, nastaliq, "مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم", 36, "#FFFFFF", W / 2f, y); y += 76;
+        center(c, p, nastaliq, "ہوڈل روڈ، نوح میوات، ہریانہ، الہند", 32, "#D8EFE4", W / 2f, y); y += 72;
+        center(c, p, nastaliq, "یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے", 32, "#F3D97B", W / 2f, y); y += 78;
         int rh = remain / 60, rm = remain % 60;
         String remainText = rh > 0 ? rh + " گھنٹے " + rm + " منٹ" : rm + " منٹ";
         center(c, p, nastaliq, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText, 34, "#FFFFFF", W / 2f, y); y += 34;
@@ -91,7 +91,7 @@ public class PrayerWidget extends AppWidgetProvider {
         c.drawRoundRect(new RectF(50, y, 50 + (W - 100) * pct, y + 12), 6, 6, p);
         y += 42;
 
-        float stripH = 128, gap = 18;
+        float stripH = 132, gap = 18;
         for (int i = 0; i < 5; i++) {
             RectF r = new RectF(42, y, W - 42, y + stripH);
             p.setColor(Color.parseColor(i == nextIdx ? "#47C9A227" : "#1AFFFFFF"));
@@ -106,7 +106,7 @@ public class PrayerWidget extends AppWidgetProvider {
             text(c, p, Typeface.DEFAULT, REMINDERS[i], 30, "#D8EFE4", 80, y + 92, Paint.Align.LEFT);
             y += stripH + gap;
         }
-        center(c, p, nastaliq, "آخری اپڈیٹ: 20 دسمبر 2026  •  محمد ذاکر ساحل", 32, "#F3D97B", W / 2f, y + 38);
+        center(c, p, nastaliq, "آخری اپڈیٹ: 20 دسمبر 2026  •  محمد ذاکر ساحل", 32, "#F3D97B", W / 2f, y + 52);
         return bmp;
     }
 
