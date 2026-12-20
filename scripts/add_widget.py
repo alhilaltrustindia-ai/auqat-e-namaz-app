@@ -55,7 +55,7 @@ public class PrayerWidget extends AppWidgetProvider {
     }
 
     private Bitmap draw(Context context) {
-        int W = 900, H = 1320;
+        int W = 900, H = 1380;
         Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         Typeface nastaliq = null;
@@ -80,11 +80,11 @@ public class PrayerWidget extends AppWidgetProvider {
         float y = 105;
         center(c, p, nastaliq, "اوقاتِ نماز کا چارٹ", 58, "#F3D97B", W / 2f, y); y += 88;
         center(c, p, nastaliq, "مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم", 36, "#FFFFFF", W / 2f, y); y += 76;
-        center(c, p, nastaliq, "ہوڈل روڈ، نوح میوات، ہریانہ، الہند", 32, "#D8EFE4", W / 2f, y); y += 72;
-        center(c, p, nastaliq, "یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے", 32, "#F3D97B", W / 2f, y); y += 78;
+        center(c, p, Typeface.DEFAULT, "ہوڈل روڈ، نوح میوات، ہریانہ، الہند", 32, "#D8EFE4", W / 2f, y); y += 72;
+        center(c, p, Typeface.DEFAULT_BOLD, "یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے", 32, "#F3D97B", W / 2f, y); y += 78;
         int rh = remain / 60, rm = remain % 60;
         String remainText = rh > 0 ? rh + " گھنٹے " + rm + " منٹ" : rm + " منٹ";
-        center(c, p, nastaliq, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText, 34, "#FFFFFF", W / 2f, y); y += 34;
+        center(c, p, Typeface.DEFAULT, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText, 34, "#FFFFFF", W / 2f, y); y += 34;
         p.setColor(Color.parseColor("#38FFFFFF"));
         c.drawRoundRect(new RectF(50, y, W - 50, y + 12), 6, 6, p);
         p.setColor(Color.parseColor("#F3D97B"));
@@ -102,11 +102,12 @@ public class PrayerWidget extends AppWidgetProvider {
             p.setStyle(Paint.Style.FILL);
             text(c, p, nastaliq, NAMES[i], 46, "#FFFFFF", W - 80, y + 82, Paint.Align.RIGHT);
             text(c, p, Typeface.DEFAULT_BOLD, LABELS[i], 52, "#FFFFFF", W / 2f, y + 84, Paint.Align.CENTER);
-            text(c, p, nastaliq, "یاددہانی", 26, "#F3D97B", 80, y + 48, Paint.Align.LEFT);
+            text(c, p, Typeface.DEFAULT, "یاددہانی", 26, "#F3D97B", 80, y + 48, Paint.Align.LEFT);
             text(c, p, Typeface.DEFAULT, REMINDERS[i], 30, "#D8EFE4", 80, y + 92, Paint.Align.LEFT);
             y += stripH + gap;
         }
-        center(c, p, nastaliq, "آخری اپڈیٹ: 20 دسمبر 2026  •  محمد ذاکر ساحل", 32, "#F3D97B", W / 2f, y + 52);
+        center(c, p, Typeface.DEFAULT, "آخری اپڈیٹ: 20 دسمبر 2026", 30, "#D8EFE4", W / 2f, y + 44);
+        center(c, p, nastaliq, "محمد ذاکر ساحل", 40, "#F3D97B", W / 2f, y + 108);
         return bmp;
     }
 
