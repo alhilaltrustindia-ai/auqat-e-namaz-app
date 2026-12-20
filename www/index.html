@@ -43,6 +43,11 @@
   .erow label{font-size:17px;font-weight:700}
   .erow input{font-family:inherit;font-size:17px;padding:7px 10px;border-radius:9px;border:1px solid #c9a227;background:#06392b;color:#fff;direction:ltr}
   .box .ghost{background:none;border:1px solid #c9a227;color:#f3d97b;margin-inline-start:8px}
+
+  .box textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.8;padding:10px;border-radius:10px;border:1px solid #c9a227;background:#06392b;color:#fff;resize:vertical}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+  .chips button{margin:0;background:none;border:1px solid #c9a227;color:#f3d97b;padding:6px 16px}
+  .chips button.sel{background:#c9a227;color:#06392b}
 </style>
 </head>
 <body>
@@ -50,8 +55,9 @@
   <button class="dots" id="dots" aria-label="مینو">⋮</button>
   <div class="menu" id="menu">
     <button id="mShare">شیئر کریں</button>
-    <button id="mScreen">اسکرین پر لگائیں</button>
+    <button id="mScreen">ویجٹ لگائیں</button>
     <button id="mEdit">اوقات تبدیل کریں</button>
+    <button id="mFeedback">رائے دیں</button>
     <button id="mAbout">بنانے والے کے بارے میں</button>
   </div>
 
@@ -69,6 +75,18 @@
     <div class="name">محمد ذاکر ساحل</div>
   </div>
 </main>
+<div class="modal" id="fbModal"><div class="box">
+  <h2>اپنی قیمتی رائے دیں</h2>
+  <div class="chips" id="fbChips">
+    <button data-r="بہت خوب ماشاءاللہ">بہت خوب ماشاءاللہ</button>
+    <button data-r="بہتر">بہتر</button>
+    <button data-r="ٹھیک ہے">ٹھیک ہے</button>
+  </div>
+  <textarea id="fbText" rows="4" placeholder="اپنی رائے یہاں لکھیں…"></textarea>
+  <button id="fbSend">رائے بھیجیں</button>
+  <button id="fbClose" class="ghost">بند کریں</button>
+</div></div>
+
 <div class="modal" id="editModal"><div class="box">
   <h2>اوقات تبدیل کریں</h2>
   <div id="editRows"></div>
@@ -199,10 +217,10 @@ document.getElementById("mShare").onclick=async()=>{
   }catch(e){}
 };
 document.getElementById("mScreen").onclick=()=>{
-  showModal("اسکرین پر لگائیں","ایپ کا icon آپ کے موبائل کی اسکرین پر لگا ہوا ہے۔<br>اگر نظر نہ آئے تو ایپس کی فہرست میں <b>اوقاتِ نماز</b> کو دیر تک دبائیں اور اسکرین پر کھینچ لائیں۔");
+  showModal("ویجٹ لگائیں","ہوم اسکرین پر خالی جگہ دیر تک دبائیں، پھر <b>Widgets</b> منتخب کریں، فہرست میں <b>اوقاتِ نماز</b> کا ویجٹ چن کر اسکرین پر کھینچ لائیں۔<br>چارٹ ہر وقت اسکرین پر نظر آئے گا اور اسے دبانے سے ایپ کھل جائے گی۔");
 };
 document.getElementById("mAbout").onclick=()=>{
-  showModal("بنانے والے کے بارے میں",'<div class="big">محمد ذاکر ساحل | صدر الھلال اکیڈمی</div>مدرس جامعہ صدیقیہ عین العلوم نوح<br>منتظم بزمِ قرآن | اربابِ مکاتب');
+  showModal("بنانے والے کے بارے میں",'<div class="big">محمد ذاکر ساحل</div><div class="big">صدر الھلال دینیات اکیڈمی</div>مدرس جامعہ صدیقیہ عین العلوم نوح<br>منتظم بزمِ قرآن | اربابِ مکاتب');
 };
 
 const editModal=document.getElementById("editModal");
@@ -222,6 +240,27 @@ document.getElementById("editReset").onclick=()=>{
   try{ localStorage.removeItem("customTimes"); }catch(e){}
   data=JSON.parse(JSON.stringify(FALLBACK));
   editModal.classList.remove("open"); load();
+};
+
+let fbRating="";
+document.querySelectorAll("#fbChips button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#fbChips button").forEach(x=>x.classList.remove("sel"));
+  b.classList.add("sel"); fbRating=b.dataset.r;
+});
+const fbModal=document.getElementById("fbModal");
+document.getElementById("mFeedback").onclick=()=>fbModal.classList.add("open");
+document.getElementById("fbClose").onclick=()=>fbModal.classList.remove("open");
+document.getElementById("fbSend").onclick=async()=>{
+  const t=document.getElementById("fbText").value.trim();
+  const text="اوقاتِ نماز ایپ کے بارے میں رائے:\n"+(fbRating?"درجہ: "+fbRating+"\n":"")+(t||"");
+  fbModal.classList.remove("open");
+  try{
+    const Share=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+    if(Share){ await Share.share({title:"ایپ کے بارے میں رائے",text}); return; }
+    if(navigator.share){ await navigator.share({title:"ایپ کے بارے میں رائے",text}); return; }
+    await navigator.clipboard.writeText(text);
+    showModal("رائے دیں","آپ کی رائے copy ہو گئی ہے، محمد ذاکر ساحل کو بھیج دیں۔ جزاکم اللّٰہ");
+  }catch(e){}
 };
 load();
 setInterval(render, 30000);
