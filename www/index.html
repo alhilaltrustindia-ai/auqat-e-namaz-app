@@ -225,12 +225,17 @@ document.getElementById("mAbout").onclick=()=>{
 
 const editModal=document.getElementById("editModal");
 document.getElementById("mEdit").onclick=()=>{
-  document.getElementById("editRows").innerHTML=data.prayers.map((p,i)=>
+  document.getElementById("editRows").innerHTML=
+    '<div class="erow"><label>مسجد / ادارہ</label></div><textarea id="eMosque" rows="2">'+data.mosque+'</textarea>'
+    +'<div class="erow"><label>ایڈرس</label></div><textarea id="eAddress" rows="2">'+data.address+'</textarea>'
+    +data.prayers.map((p,i)=>
     '<div class="erow"><label>'+p.name+'</label><input type="time" id="et'+i+'" value="'+p.time+'"></div>').join("");
   editModal.classList.add("open");
 };
 document.getElementById("editClose").onclick=()=>editModal.classList.remove("open");
 document.getElementById("editSave").onclick=()=>{
+  data.mosque=document.getElementById("eMosque").value.trim()||data.mosque;
+  data.address=document.getElementById("eAddress").value.trim()||data.address;
   data.prayers=data.prayers.map((p,i)=>({name:p.name,time:document.getElementById("et"+i).value||p.time}));
   try{ localStorage.setItem("customTimes",JSON.stringify(data)); }catch(e){}
   editModal.classList.remove("open"); render(); scheduleNotifications();
