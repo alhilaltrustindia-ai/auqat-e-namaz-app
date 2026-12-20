@@ -48,7 +48,7 @@ public class PrayerWidget extends AppWidgetProvider {
             int pct = (int) Math.max(0, Math.min(100, (now - prev) * 100.0 / (next - prev)));
             views.setProgressBar(R.id.w_progress, 100, pct, false);
             int rh = remain / 60, rm = remain % 60;
-            String remainText = rh > 0 ? rh + " گھنٹہ " + rm + " منٹ" : rm + " منٹ";
+            String remainText = rh > 0 ? "\u200F" + rh + " گھنٹے " + rm + " منٹ\u200F" : "\u200F" + rm + " منٹ\u200F";
             views.setTextViewText(R.id.w_next, "اگلی نماز: " + NAMES[nextIdx] + " — باقی " + remainText);
 
             for (int i = 0; i < NAMES.length; i++) {
@@ -80,9 +80,9 @@ def strip(i):
         '        <TextView android:id="@+id/w_r%d" android:layout_width="0dp" android:layout_height="wrap_content" '
         'android:layout_weight="1" android:gravity="left" android:textColor="#D8EFE4" android:textSize="12sp" />\n'
         '        <TextView android:id="@+id/w_t%d" android:layout_width="0dp" android:layout_height="wrap_content" '
-        'android:layout_weight="1" android:gravity="center" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />\n'
+        'android:layout_weight="1" android:gravity="center" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />\n'
         '        <TextView android:id="@+id/w_n%d" android:layout_width="0dp" android:layout_height="wrap_content" '
-        'android:layout_weight="1" android:gravity="right" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />\n'
+        'android:layout_weight="1" android:gravity="right" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />\n'
         '    </LinearLayout>' % (i, i, i, i)
     )
 
@@ -103,14 +103,28 @@ layout = '''<?xml version="1.0" encoding="utf-8"?>
         android:layout_height="wrap_content"
         android:text="اوقاتِ نماز کا چارٹ"
         android:textColor="#F3D97B"
-        android:textSize="19sp"
+        android:textSize="22sp"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم، نوح"
+        android:text="مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم"
         android:textColor="#D8EFE4"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ہوڈل روڈ، نوح میوات، ہریانہ، الہند"
+        android:textColor="#D8EFE4"
+        android:textSize="12sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے"
+        android:textColor="#F3D97B"
         android:textSize="12sp" />
 
     <TextView
@@ -137,7 +151,7 @@ layout = '''<?xml version="1.0" encoding="utf-8"?>
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingTop="6dp"
-        android:text="محمد ذاکر ساحل"
+        android:text="آخری اپڈیٹ: 20 دسمبر 2026  •  محمد ذاکر ساحل"
         android:textColor="#F3D97B"
         android:textSize="13sp" />
 </LinearLayout>
