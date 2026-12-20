@@ -100,7 +100,7 @@ public class PrayerWidget extends AppWidgetProvider {
             p.setColor(Color.parseColor(i == nextIdx ? "#F3D97B" : "#59F3D97B"));
             c.drawRoundRect(r, 30, 30, p);
             p.setStyle(Paint.Style.FILL);
-            text(c, p, nastaliq, NAMES[i], 46, "#FFFFFF", W - 80, y + 82, Paint.Align.RIGHT);
+            text(c, p, Typeface.DEFAULT_BOLD, NAMES[i], 46, "#FFFFFF", W - 80, y + 82, Paint.Align.RIGHT);
             text(c, p, Typeface.DEFAULT_BOLD, LABELS[i], 52, "#FFFFFF", W / 2f, y + 84, Paint.Align.CENTER);
             text(c, p, Typeface.DEFAULT, "یاددہانی", 26, "#F3D97B", 80, y + 48, Paint.Align.LEFT);
             text(c, p, Typeface.DEFAULT, REMINDERS[i], 30, "#D8EFE4", 80, y + 92, Paint.Align.LEFT);
