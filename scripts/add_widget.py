@@ -88,7 +88,7 @@ public class PrayerWidget extends AppWidgetProvider {
         p.setColor(Color.parseColor("#38FFFFFF"));
         c.drawRoundRect(new RectF(50, y, W - 50, y + 12), 6, 6, p);
         p.setColor(Color.parseColor("#F3D97B"));
-        c.drawRoundRect(new RectF(50, y, 50 + (W - 100) * pct, y + 12), 6, 6, p);
+        c.drawRoundRect(new RectF(W - 50 - (W - 100) * pct, y, W - 50, y + 12), 6, 6, p);
         y += 42;
 
         float stripH = 132, gap = 18;
