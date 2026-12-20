@@ -35,6 +35,9 @@ jobs:
       - name: Add home-screen widget
         run: python3 scripts/add_widget.py
 
+      - name: Stable signing (update without deleting)
+        run: python3 scripts/signing.py
+
       - name: Sync
         run: npx cap sync android
 
