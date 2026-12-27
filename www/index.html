@@ -47,7 +47,7 @@
   .strip.active{background:rgba(201,162,39,.30);border-color:#f3d97b;box-shadow:0 0 0 1px rgba(243,217,123,.35)}
   .pname{text-align:start;font-size:20px;font-weight:700;line-height:1.45}
   .pname small{display:block;font-size:11.5px;font-weight:400;color:#cfe9da;line-height:1.45}
-  .ptime{font-size:17px;font-weight:700;direction:ltr;line-height:1.4}
+  .ptime{font-size:16px;font-weight:700;direction:ltr;line-height:1.4;white-space:nowrap}
   .ptime.dim{color:#cfe9da;font-weight:600}
   .premind{font-size:13px;line-height:1.5;color:#d8efe4;direction:ltr}
   .extras{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:11px}
@@ -155,7 +155,7 @@
 </div></div>
 
 <script>
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.4.1";
 const KEYS = ["fajr","zuhr","asr","maghrib","isha"];
 const NAMES = {
   fajr:{ur:"فجر",hi:"फ़ज्र",en:"Fajr",ar:"الفجر"}, zuhr:{ur:"ظہر",hi:"ज़ुहर",en:"Zuhr",ar:"الظهر"},
@@ -163,15 +163,15 @@ const NAMES = {
   isha:{ur:"عشاء",hi:"इशा",en:"Isha",ar:"العشاء"}
 };
 const T = {
-  ur:{dir:"rtl",locale:"ur-PK",title:"اوقاتِ نماز کا چارٹ",share:"شیئر کریں",widget:"ویجٹ لگائیں",edit:"اوقات، مسجد و اپنا نام تبدیل کریں",qibla:"قبلہ کی سمت",tasbih:"تسبیح",refresh:"ریفریش کریں",update:"اپڈیٹ چیک کریں",feedback:"رائے دیں",about:"بنانے والے کے بارے میں",close:"بند کریں",save:"محفوظ کریں",reset:"اصل اوقات",prayer:"نماز",azan:"اذان",jamaat:"جماعت",remind:"یاددہانی",next:"اگلی نماز",remain:"باقی",updated:"آخری اپڈیٹ",sunrise:"طلوعِ آفتاب",sunset:"غروبِ آفتاب",sehri:"سحری ختم",iftar:"افطار",juma:"جمعہ",yourName:"آپ کا نام (نیچے نظر آئے گا)",mosque:"مسجد / ادارہ",address:"ایڈرس",extras:"دیگر ضروری اوقات",reminders:"یاددہانی",minBefore:"منٹ پہلے",qiblaDeg:"قبلہ کا زاویہ (ڈگری)",ownInfo:"آپ کی معلومات",prayerTimes:"نماز کے اوقات (اذان / جماعت)",saved:"نئے اوقات اور آپ کی معلومات محفوظ ہو گئی ہیں۔ یاددہانی اور ویجٹ بھی انہی کے مطابق ہوں گے۔",editHint:"ہر صارف اپنی مسجد، اپنے اوقات اور اپنا نام یہاں لکھے — نیچے اسی کا نام نظر آئے گا۔",reminderLine:"یاددہانی: اذان پر اور جماعت سے 10 و 5 منٹ پہلے",fbTitle:"اپنی قیمتی رائے دیں",fbName:"آپ کا نام (اختیاری)",fbText:"اپنی رائے یہاں لکھیں…",fbSend:"رائے بھیجیں",hour:"گھنٹہ",minute:"منٹ"},
-  hi:{dir:"ltr",locale:"hi-IN",title:"नमाज़ के समय का चार्ट",share:"शेयर करें",widget:"विजेट लगाएँ",edit:"समय, मस्जिद और अपना नाम बदलें",qibla:"क़िबला की दिशा",tasbih:"तस्बीह",refresh:"रिफ्रेश करें",update:"अपडेट देखें",feedback:"राय दें",about:"बनाने वाले के बारे में",close:"बंद करें",save:"सहेजें",reset:"मूल समय",prayer:"नमाज़",azan:"अज़ान",jamaat:"जमात",remind:"याददिहानी",next:"अगली नमाज़",remain:"बाकी",updated:"आख़िरी अपडेट",sunrise:"सूर्योदय",sunset:"सूर्यास्त",sehri:"सहरी समाप्त",iftar:"इफ़्तार",juma:"जुमा",yourName:"आपका नाम (नीचे दिखेगा)",mosque:"मस्जिद / संस्था",address:"पता",extras:"अन्य ज़रूरी समय",reminders:"याददिहानी",minBefore:"मिनट पहले",qiblaDeg:"क़िबला कोण (डिग्री)",ownInfo:"आपकी जानकारी",prayerTimes:"नमाज़ के समय (अज़ान / जमात)",saved:"नए समय और आपकी जानकारी सहेज ली गई है। याददिहानी और विजेट भी इन्हीं के अनुसार होंगे।",editHint:"हर उपयोगकर्ता अपनी मस्जिद, अपने समय और अपना नाम यहाँ लिखे — नीचे उसी का नाम दिखेगा।",reminderLine:"याददिहानी: अज़ान पर और जमात से 10 व 5 मिनट पहले",fbTitle:"अपनी राय दें",fbName:"आपका नाम (वैकल्पिक)",fbText:"अपनी राय यहाँ लिखें…",fbSend:"राय भेजें",hour:"घंटा",minute:"मिनट"},
-  en:{dir:"ltr",locale:"en-IN",title:"Prayer Times Chart",share:"Share",widget:"Add widget",edit:"Edit times, mosque & your name",qibla:"Qibla direction",tasbih:"Tasbih counter",refresh:"Refresh",update:"Check for updates",feedback:"Give feedback",about:"About the maker",close:"Close",save:"Save",reset:"Original times",prayer:"Prayer",azan:"Azan",jamaat:"Jamaat",remind:"Reminder",next:"Next prayer",remain:"left",updated:"Last update",sunrise:"Sunrise",sunset:"Sunset",sehri:"Sehri ends",iftar:"Iftar",juma:"Juma",yourName:"Your name (shown at the bottom)",mosque:"Mosque / institution",address:"Address",extras:"Other important times",reminders:"Reminders",minBefore:"min before",qiblaDeg:"Qibla angle (degrees)",ownInfo:"Your details",prayerTimes:"Prayer times (Azan / Jamaat)",saved:"Your times and details are saved. Reminders and the widget will follow them.",editHint:"Every user writes their own mosque, times and name here — their own name appears at the bottom.",reminderLine:"Reminders: at Azan and 10 & 5 minutes before Jamaat",fbTitle:"Give your feedback",fbName:"Your name (optional)",fbText:"Write your feedback here…",fbSend:"Send feedback",hour:"hour",minute:"min"},
-  ar:{dir:"rtl",locale:"ar-EG",title:"جدول أوقات الصلاة",share:"مشاركة",widget:"إضافة الأداة",edit:"تعديل الأوقات والمسجد واسمك",qibla:"اتجاه القبلة",tasbih:"المسبحة",refresh:"تحديث",update:"التحقق من التحديث",feedback:"إبداء الرأي",about:"عن صانع التطبيق",close:"إغلاق",save:"حفظ",reset:"الأوقات الأصلية",prayer:"الصلاة",azan:"الأذان",jamaat:"الجماعة",remind:"التنبيه",next:"الصلاة القادمة",remain:"المتبقي",updated:"آخر تحديث",sunrise:"شروق الشمس",sunset:"غروب الشمس",sehri:"انتهاء السحور",iftar:"الإفطار",juma:"الجمعة",yourName:"اسمك (يظهر في الأسفل)",mosque:"المسجد / المؤسسة",address:"العنوان",extras:"أوقات مهمة أخرى",reminders:"التنبيهات",minBefore:"دقيقة قبل",qiblaDeg:"زاوية القبلة (بالدرجات)",ownInfo:"بياناتك",prayerTimes:"أوقات الصلاة (الأذان / الجماعة)",saved:"تم حفظ أوقاتك وبياناتك. ستتبع التنبيهات والأداة هذه الأوقات.",editHint:"يكتب كل مستخدم مسجده وأوقاته واسمه هنا، فيظهر اسمه في الأسفل.",reminderLine:"التنبيه: عند الأذان وقبل الجماعة بـ10 و5 دقائق",fbTitle:"شاركنا رأيك",fbName:"اسمك (اختياري)",fbText:"اكتب رأيك هنا…",fbSend:"إرسال الرأي",hour:"ساعة",minute:"دقيقة"}
+  ur:{dir:"rtl",locale:"ur-PK",title:"اوقاتِ نماز کا چارٹ",share:"شیئر کریں",widget:"ویجٹ لگائیں",edit:"اوقات، مسجد و اپنا نام تبدیل کریں",qibla:"قبلہ کی سمت",tasbih:"تسبیح",refresh:"ریفریش کریں",update:"اپڈیٹ چیک کریں",feedback:"رائے دیں",about:"بنانے والے کے بارے میں",close:"بند کریں",save:"محفوظ کریں",reset:"اصل اوقات",prayer:"نماز",azan:"اذان",jamaat:"جماعت",remind:"یاددہانی",next:"اگلی نماز",remain:"باقی",updated:"آخری اپڈیٹ",sunrise:"طلوعِ آفتاب",sunset:"غروبِ آفتاب",sehri:"سحری ختم",iftar:"افطار",juma:"جمعہ",yourName:"آپ کا نام (نیچے نظر آئے گا)",photo:"مسجد کی تصویر",removePhoto:"تصویر ہٹائیں",mosque:"مسجد / ادارہ",address:"ایڈرس",extras:"دیگر ضروری اوقات",reminders:"یاددہانی",minBefore:"منٹ پہلے",qiblaDeg:"قبلہ کا زاویہ (ڈگری)",ownInfo:"آپ کی معلومات",prayerTimes:"نماز کے اوقات (اذان / جماعت)",saved:"نئے اوقات اور آپ کی معلومات محفوظ ہو گئی ہیں۔ یاددہانی اور ویجٹ بھی انہی کے مطابق ہوں گے۔",editHint:"ہر صارف اپنی مسجد، اپنے اوقات اور اپنا نام یہاں لکھے — نیچے اسی کا نام نظر آئے گا۔",reminderLine:"یاددہانی: اذان پر اور جماعت سے 10 و 5 منٹ پہلے",fbTitle:"اپنی قیمتی رائے دیں",fbName:"آپ کا نام (اختیاری)",fbText:"اپنی رائے یہاں لکھیں…",fbSend:"رائے بھیجیں",hour:"گھنٹہ",minute:"منٹ"},
+  hi:{dir:"ltr",locale:"hi-IN",title:"नमाज़ के समय का चार्ट",share:"शेयर करें",widget:"विजेट लगाएँ",edit:"समय, मस्जिद और अपना नाम बदलें",qibla:"क़िबला की दिशा",tasbih:"तस्बीह",refresh:"रिफ्रेश करें",update:"अपडेट देखें",feedback:"राय दें",about:"बनाने वाले के बारे में",close:"बंद करें",save:"सहेजें",reset:"मूल समय",prayer:"नमाज़",azan:"अज़ान",jamaat:"जमात",remind:"याददिहानी",next:"अगली नमाज़",remain:"बाकी",updated:"आख़िरी अपडेट",sunrise:"सूर्योदय",sunset:"सूर्यास्त",sehri:"सहरी समाप्त",iftar:"इफ़्तार",juma:"जुमा",yourName:"आपका नाम (नीचे दिखेगा)",photo:"मस्जिद की तस्वीर",removePhoto:"तस्वीर हटाएँ",mosque:"मस्जिद / संस्था",address:"पता",extras:"अन्य ज़रूरी समय",reminders:"याददिहानी",minBefore:"मिनट पहले",qiblaDeg:"क़िबला कोण (डिग्री)",ownInfo:"आपकी जानकारी",prayerTimes:"नमाज़ के समय (अज़ान / जमात)",saved:"नए समय और आपकी जानकारी सहेज ली गई है। याददिहानी और विजेट भी इन्हीं के अनुसार होंगे।",editHint:"हर उपयोगकर्ता अपनी मस्जिद, अपने समय और अपना नाम यहाँ लिखे — नीचे उसी का नाम दिखेगा।",reminderLine:"याददिहानी: अज़ान पर और जमात से 10 व 5 मिनट पहले",fbTitle:"अपनी राय दें",fbName:"आपका नाम (वैकल्पिक)",fbText:"अपनी राय यहाँ लिखें…",fbSend:"राय भेजें",hour:"घंटा",minute:"मिनट"},
+  en:{dir:"ltr",locale:"en-IN",title:"Prayer Times Chart",share:"Share",widget:"Add widget",edit:"Edit times, mosque & your name",qibla:"Qibla direction",tasbih:"Tasbih counter",refresh:"Refresh",update:"Check for updates",feedback:"Give feedback",about:"About the maker",close:"Close",save:"Save",reset:"Original times",prayer:"Prayer",azan:"Azan",jamaat:"Jamaat",remind:"Reminder",next:"Next prayer",remain:"left",updated:"Last update",sunrise:"Sunrise",sunset:"Sunset",sehri:"Sehri ends",iftar:"Iftar",juma:"Juma",yourName:"Your name (shown at the bottom)",photo:"Mosque photo",removePhoto:"Remove photo",mosque:"Mosque / institution",address:"Address",extras:"Other important times",reminders:"Reminders",minBefore:"min before",qiblaDeg:"Qibla angle (degrees)",ownInfo:"Your details",prayerTimes:"Prayer times (Azan / Jamaat)",saved:"Your times and details are saved. Reminders and the widget will follow them.",editHint:"Every user writes their own mosque, times and name here — their own name appears at the bottom.",reminderLine:"Reminders: at Azan and 10 & 5 minutes before Jamaat",fbTitle:"Give your feedback",fbName:"Your name (optional)",fbText:"Write your feedback here…",fbSend:"Send feedback",hour:"hour",minute:"min"},
+  ar:{dir:"rtl",locale:"ar-EG",title:"جدول أوقات الصلاة",share:"مشاركة",widget:"إضافة الأداة",edit:"تعديل الأوقات والمسجد واسمك",qibla:"اتجاه القبلة",tasbih:"المسبحة",refresh:"تحديث",update:"التحقق من التحديث",feedback:"إبداء الرأي",about:"عن صانع التطبيق",close:"إغلاق",save:"حفظ",reset:"الأوقات الأصلية",prayer:"الصلاة",azan:"الأذان",jamaat:"الجماعة",remind:"التنبيه",next:"الصلاة القادمة",remain:"المتبقي",updated:"آخر تحديث",sunrise:"شروق الشمس",sunset:"غروب الشمس",sehri:"انتهاء السحور",iftar:"الإفطار",juma:"الجمعة",yourName:"اسمك (يظهر في الأسفل)",photo:"صورة المسجد",removePhoto:"إزالة الصورة",mosque:"المسجد / المؤسسة",address:"العنوان",extras:"أوقات مهمة أخرى",reminders:"التنبيهات",minBefore:"دقيقة قبل",qiblaDeg:"زاوية القبلة (بالدرجات)",ownInfo:"بياناتك",prayerTimes:"أوقات الصلاة (الأذان / الجماعة)",saved:"تم حفظ أوقاتك وبياناتك. ستتبع التنبيهات والأداة هذه الأوقات.",editHint:"يكتب كل مستخدم مسجده وأوقاته واسمه هنا، فيظهر اسمه في الأسفل.",reminderLine:"التنبيه: عند الأذان وقبل الجماعة بـ10 و5 دقائق",fbTitle:"شاركنا رأيك",fbName:"اسمك (اختياري)",fbText:"اكتب رأيك هنا…",fbSend:"إرسال الرأي",hour:"ساعة",minute:"دقيقة"}
 };
 const DEFAULTS = {
   mosque:"مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم",
   address:"ہوڈل روڈ، نوح میوات، ہریانہ، الہند",
-  owner:"محمد ذاکر ساحل", updated:"20 دسمبر 2026", qibla:261,
+  owner:"محمد ذاکر ساحل", updated:"20 دسمبر 2026", qibla:261, photo:"",
   reminders:[10,5],
   prayers:[
     {key:"fajr",azan:"",jamaat:"06:40"},{key:"zuhr",azan:"",jamaat:"14:00"},
@@ -197,7 +197,7 @@ function normalize(j){
   if(!j) return d;
   if(j.mosque)d.mosque=j.mosque; if(j.address)d.address=j.address;
   if(j.owner)d.owner=j.owner; if(j.updated)d.updated=j.updated;
-  if(j.qibla!==undefined)d.qibla=j.qibla;
+  if(j.qibla!==undefined)d.qibla=j.qibla; if(j.photo)d.photo=j.photo;
   if(Array.isArray(j.reminders))d.reminders=j.reminders;
   if(j.extras)Object.assign(d.extras,j.extras);
   if(Array.isArray(j.prayers)){
@@ -242,13 +242,19 @@ function render(){
   applyLang();
   const t=T[lang],nowD=istNow();
   const now=nowD.getHours()*60+nowD.getMinutes()+nowD.getSeconds()/60;
+  const card=document.querySelector(".chart");
+  if(data.photo){card.style.backgroundImage="linear-gradient(165deg,rgba(10,92,64,.82),rgba(6,57,43,.78) 58%,rgba(4,41,30,.86)),url("+data.photo+")";card.style.backgroundSize="cover";card.style.backgroundPosition="center";}
+  else{card.style.backgroundImage="";}
   document.getElementById("mosque").textContent=shown("mosque");
   document.getElementById("address").textContent=shown("address");
   document.getElementById("updated").textContent=shown("updated");
   document.getElementById("owner").textContent=shown("owner")||t.yourName;
   try{
     document.getElementById("gdate").textContent=new Intl.DateTimeFormat(t.locale,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date());
-    document.getElementById("hdate").textContent=new Intl.DateTimeFormat(t.locale+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date());
+    const hp={};new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric",timeZone:"Asia/Kolkata"}).formatToParts(new Date()).forEach(x=>hp[x.type]=x.value);
+    const HM={ur:["محرم","صفر","ربیع الاول","ربیع الثانی","جمادی الاول","جمادی الثانی","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحجہ"],hi:["मुहर्रम","सफ़र","रबीउल अव्वल","रबीउस सानी","जमादिल अव्वल","जमादिस सानी","रजब","शाबान","रमज़ान","शव्वाल","ज़िलक़ादा","ज़िलहिज्जा"],en:["Muharram","Safar","Rabi al-awwal","Rabi al-thani","Jumada al-awwal","Jumada al-thani","Rajab","Shaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"],ar:["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"]};
+    const era={ur:"ھ",hi:"हिजरी",en:"AH",ar:"هـ"}[lang];
+    document.getElementById("hdate").textContent=hp.day+" "+HM[lang][Number(hp.month)-1]+" "+hp.year+" "+era;
   }catch(e){}
   document.getElementById("clock").textContent=fmt(String(nowD.getHours()).padStart(2,"0")+":"+String(nowD.getMinutes()).padStart(2,"0"));
   const times=data.prayers.map(p=>mins(p.jamaat));
@@ -281,7 +287,7 @@ async function syncWidget(){
   try{
     const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetSync;
     if(!P)return;
-    await P.save({json:JSON.stringify({lang:lang,mosque:shown("mosque"),address:shown("address"),owner:shown("owner"),updated:shown("updated"),reminders:data.reminders,prayers:data.prayers,extras:data.extras})});
+    await P.save({json:JSON.stringify({lang:lang,mosque:shown("mosque"),address:shown("address"),owner:shown("owner"),updated:shown("updated"),reminders:data.reminders,prayers:data.prayers,extras:data.extras,photo:data.photo||""})});
   }catch(e){}
 }
 async function scheduleNotifications(){
@@ -411,6 +417,10 @@ function openEdit(){
     +'<div class="erow"><label>'+t.yourName+'</label></div><textarea id="eOwner" rows="1">'+esc(data.owner)+'</textarea>'
     +'<div class="erow"><label>'+t.mosque+'</label></div><textarea id="eMosque" rows="2">'+esc(data.mosque)+'</textarea>'
     +'<div class="erow"><label>'+t.address+'</label></div><textarea id="eAddress" rows="2">'+esc(data.address)+'</textarea>'
+    +'<div class="erow"><label>'+t.photo+'</label></div>'
+    +(data.photo?'<img src="'+data.photo+'" style="width:100%;border-radius:12px;border:1px solid #c9a227;margin-top:6px">':'')
+    +'<input type="file" id="ePhoto" accept="image/*" style="width:100%;margin-top:8px;color:#fff">'
+    +(data.photo?'<div class="check"><label><input type="checkbox" id="ePhotoRemove"> '+t.removePhoto+'</label></div>':'')
     +'<div class="sect">'+t.prayerTimes+'</div>'
     +data.prayers.map((p,i)=>'<div class="erow"><label>'+NAMES[p.key][lang]+'</label><span class="times"><input type="time" id="ea'+i+'" value="'+p.azan+'" aria-label="'+t.azan+'"><input type="time" id="ej'+i+'" value="'+p.jamaat+'" aria-label="'+t.jamaat+'"></span></div>').join("")
     +'<div class="sect">'+t.extras+'</div>'
@@ -425,7 +435,7 @@ function openEdit(){
 document.getElementById("mEdit").onclick=openEdit;
 document.getElementById("owner").onclick=openEdit;
 document.getElementById("editClose").onclick=()=>editModal.classList.remove("open");
-document.getElementById("editSave").onclick=()=>{
+document.getElementById("editSave").onclick=async()=>{
   data.owner=document.getElementById("eOwner").value.trim();
   data.mosque=document.getElementById("eMosque").value.trim()||data.mosque;
   data.address=document.getElementById("eAddress").value.trim()||data.address;
@@ -435,6 +445,11 @@ document.getElementById("editSave").onclick=()=>{
   if(document.getElementById("rem10").checked)data.reminders.push(10);
   if(document.getElementById("rem5").checked)data.reminders.push(5);
   data.qibla=Number(document.getElementById("eQibla").value)||261;
+  const pf=document.getElementById("ePhoto");
+  if(document.getElementById("ePhotoRemove")&&document.getElementById("ePhotoRemove").checked)data.photo="";
+  if(pf&&pf.files&&pf.files[0]){
+    try{data.photo=await new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");const sc=Math.min(1,900/img.width);cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",0.72));};img.onerror=rej;img.src=URL.createObjectURL(pf.files[0]);});}catch(e){}
+  }
   try{localStorage.setItem("customTimes",JSON.stringify(data));}catch(e){}
   editModal.classList.remove("open");render();scheduleNotifications();syncWidget();
   showModal(T[lang].edit,T[lang].saved);
