@@ -16,4 +16,9 @@ signing = """
 if "signingConfigs" not in s:
     s = s.replace("    buildTypes {", signing + "    buildTypes {")
     g.write_text(s)
+import re as _re
+s = g.read_text()
+s = _re.sub(r"versionCode \d+", "versionCode 12", s)
+s = _re.sub(r'versionName "[^"]*"', 'versionName "1.4.0"', s)
+g.write_text(s)
 print("stable signing set")
