@@ -5,206 +5,328 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>اوقاتِ نماز کا چارٹ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:#04291e;color:#fff;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:14px}
-  .chart{position:relative;width:100%;max-width:460px;background:linear-gradient(165deg,#0a5c40,#06392b 60%,#04291e);border:2px solid #c9a227;border-radius:22px;padding:20px 22px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-  h1{font-family:"Noto Nastaliq Urdu",serif;font-size:30px;line-height:2;text-align:center;color:#f3d97b}
-  .mosque{font-family:"Noto Nastaliq Urdu",serif;font-size:19px;line-height:2.1;text-align:center}
-  .address{text-align:center;font-size:15px;line-height:1.7;color:#d8efe4}
-  .reminder{text-align:center;font-size:14px;line-height:1.7;color:#f3d97b;margin-top:4px}
-  .next{margin:12px 2px 4px}
-  .next-label{font-size:15px;line-height:1.7;text-align:center}
-  .bar{direction:rtl;height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
-  .fill{height:100%;width:0;background:linear-gradient(90deg,#c9a227,#f3d97b);border-radius:99px;transition:width .6s}
-  .strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.09);border:1px solid rgba(243,217,123,.35);border-radius:14px;padding:10px 18px;margin-top:10px}
-  .strip.active{background:rgba(201,162,39,.28);border-color:#f3d97b}
-  .pname{font-size:21px;font-weight:700;line-height:1.65;min-width:74px}
-  .ptime{font-size:24px;font-weight:700;direction:ltr}
-  .premind{font-size:13px;line-height:1.6;color:#d8efe4;text-align:left;direction:ltr}
-  .premind small{display:block;direction:rtl;text-align:left;color:#f3d97b;font-size:12px}
-  .foot{text-align:center;margin-top:14px;font-size:13px;color:#d8efe4;line-height:1.8}
-  .name{font-size:17px;font-weight:700;color:#f3d97b;line-height:1.8}
-
-  .dots{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.12);color:#f3d97b;font-size:24px;line-height:1;cursor:pointer}
-  .menu{position:absolute;top:56px;inset-inline-end:12px;background:#0a4a36;border:1px solid #c9a227;border-radius:14px;overflow:hidden;display:none;z-index:5;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  body{font-family:"IBM Plex Sans Arabic","Noto Sans Devanagari",system-ui,sans-serif;color:#fff;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px 12px;overflow-x:hidden;
+    background:
+      radial-gradient(circle at 82% 8%,rgba(243,217,123,.55) 0 26px,rgba(243,217,123,.18) 27px 54px,transparent 55px),
+      radial-gradient(circle at 12% 18%,rgba(255,255,255,.75) 0 1.5px,transparent 2.5px),
+      radial-gradient(circle at 28% 7%,rgba(255,255,255,.6) 0 1.2px,transparent 2.2px),
+      radial-gradient(circle at 62% 14%,rgba(255,255,255,.65) 0 1.3px,transparent 2.3px),
+      linear-gradient(180deg,#071f35 0%,#073b34 46%,#0a5c40 76%,#04291e 100%)}
+  .skyline{position:fixed;inset:auto 0 0 0;height:24dvh;pointer-events:none;opacity:.5}
+  .skyline svg{width:100%;height:100%;display:block}
+  .chart{position:relative;width:min(94vw,470px);background:linear-gradient(165deg,rgba(10,92,64,.80),rgba(6,57,43,.74) 58%,rgba(4,41,30,.82));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(243,217,123,.85);border-radius:26px;padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .langs{display:flex;background:rgba(0,0,0,.28);border:1px solid rgba(243,217,123,.45);border-radius:99px;padding:3px}
+  .langs button{border:none;background:none;color:#d8efe4;font-family:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:99px;cursor:pointer}
+  .langs button.sel{background:#c9a227;color:#06392b}
+  .dots{width:40px;height:40px;border:1px solid rgba(243,217,123,.45);border-radius:50%;background:rgba(255,255,255,.10);color:#f3d97b;font-size:24px;line-height:1;cursor:pointer;flex:none}
+  .menu{position:absolute;top:62px;inset-inline-end:14px;background:rgba(8,66,49,.97);border:1px solid #c9a227;border-radius:14px;overflow:hidden;display:none;z-index:6;min-width:225px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .menu.open{display:block}
-  .menu button{display:block;width:100%;text-align:right;background:none;border:none;color:#fff;font-family:inherit;font-size:16px;line-height:1.7;padding:12px 18px;cursor:pointer}
+  .menu button{display:block;width:100%;text-align:start;background:none;border:none;color:#fff;font-family:inherit;font-size:16px;line-height:1.7;padding:11px 18px;cursor:pointer}
   .menu button+button{border-top:1px solid rgba(255,255,255,.15)}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+  h1{font-family:"Noto Nastaliq Urdu","Noto Sans Devanagari",serif;font-size:29px;line-height:1.95;text-align:center;color:#f3d97b;margin-top:2px}
+  html[lang="hi"] h1,html[lang="en"] h1{font-family:"Noto Sans Devanagari",system-ui,sans-serif;font-size:26px;line-height:1.45;padding:8px 0 2px}
+  .mosque{font-family:"Noto Nastaliq Urdu","Noto Sans Devanagari",serif;font-size:18px;line-height:2;text-align:center}
+  html[lang="hi"] .mosque,html[lang="en"] .mosque{font-family:"Noto Sans Devanagari",system-ui,sans-serif;font-size:17px;font-weight:700;line-height:1.55}
+  .address{text-align:center;font-size:14px;line-height:1.65;color:#d8efe4}
+  .daterow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;background:rgba(0,0,0,.24);border:1px solid rgba(243,217,123,.30);border-radius:12px;padding:7px 12px;font-size:13.5px;line-height:1.65}
+  .daterow .clock{color:#f3d97b;font-weight:700;direction:ltr}
+  .next{margin:11px 1px 2px;text-align:center}
+  .next-label{font-size:16px;line-height:1.7}
+  .next-label b{color:#f3d97b;font-size:19px}
+  .count{font-size:25px;font-weight:700;direction:ltr;letter-spacing:1px;color:#fff;line-height:1.35}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:5px}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#c9a227,#f3d97b);border-radius:99px;transition:width .6s}
+  .heads,.strip{display:grid;grid-template-columns:1.25fr .85fr .85fr .95fr;align-items:center;gap:6px}
+  .heads{font-size:12px;color:#f3d97b;padding:9px 14px 0;text-align:center}
+  .heads span:first-child{text-align:start}
+  .strip{background:rgba(255,255,255,.09);border:1px solid rgba(243,217,123,.32);border-radius:14px;padding:7px 14px;margin-top:7px;text-align:center}
+  .strip.active{background:rgba(201,162,39,.30);border-color:#f3d97b;box-shadow:0 0 0 1px rgba(243,217,123,.35)}
+  .pname{text-align:start;font-size:20px;font-weight:700;line-height:1.45}
+  .pname small{display:block;font-size:11.5px;font-weight:400;color:#cfe9da;line-height:1.45}
+  .ptime{font-size:17px;font-weight:700;direction:ltr;line-height:1.4}
+  .ptime.dim{color:#cfe9da;font-weight:600}
+  .premind{font-size:13px;line-height:1.5;color:#d8efe4;direction:ltr}
+  .extras{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:11px}
+  .extra{background:rgba(0,0,0,.24);border:1px solid rgba(243,217,123,.28);border-radius:12px;padding:7px 3px;text-align:center}
+  .extra small{display:block;font-size:11.5px;color:#f3d97b;line-height:1.5}
+  .extra b{font-size:14.5px;direction:ltr;display:block;line-height:1.45}
+  .reminder{text-align:center;font-size:13.5px;line-height:1.65;color:#f3d97b;margin-top:10px}
+  .foot{text-align:center;margin-top:8px;font-size:12.5px;color:#d8efe4;line-height:1.7}
+  .owner{font-size:19px;font-weight:700;color:#f3d97b;line-height:1.75;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
   .modal.open{display:flex}
-  .box{max-height:92dvh;overflow-y:auto;background:#0a4a36;border:2px solid #c9a227;border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;line-height:1.9;font-size:16px}
-  .box h2{font-family:"Noto Nastaliq Urdu",serif;color:#f3d97b;font-size:22px;line-height:2}
-  .box .big{font-size:22px;font-weight:700;color:#f3d97b}
-  .box button{margin-top:14px;background:#c9a227;border:none;border-radius:10px;padding:9px 30px;font-family:inherit;font-size:16px;font-weight:700;color:#06392b;cursor:pointer}
-
-  .erow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-  .erow label{font-size:17px;font-weight:700}
-  .erow input{font-family:inherit;font-size:17px;padding:7px 10px;border-radius:9px;border:1px solid #c9a227;background:#06392b;color:#fff;direction:ltr}
+  .box{max-height:94dvh;overflow-y:auto;background:rgba(8,66,49,.98);border:1.5px solid #c9a227;border-radius:18px;padding:20px;max-width:400px;width:100%;text-align:center;line-height:1.85;font-size:16px}
+  .box h2{font-family:"Noto Nastaliq Urdu","Noto Sans Devanagari",serif;color:#f3d97b;font-size:22px;line-height:2}
+  html[lang="hi"] .box h2,html[lang="en"] .box h2{font-family:"Noto Sans Devanagari",system-ui,sans-serif;line-height:1.5}
+  .box .big{font-size:21px;font-weight:700;color:#f3d97b}
+  .box button{margin-top:14px;background:#c9a227;border:none;border-radius:10px;padding:9px 26px;font-family:inherit;font-size:16px;font-weight:700;color:#06392b;cursor:pointer}
   .box .ghost{background:none;border:1px solid #c9a227;color:#f3d97b;margin-inline-start:8px}
-
-  .box textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.8;padding:10px;border-radius:10px;border:1px solid #c9a227;background:#06392b;color:#fff;resize:vertical}
+  .sect{text-align:start;color:#f3d97b;font-weight:700;margin-top:16px;border-bottom:1px solid rgba(243,217,123,.35);padding-bottom:3px}
+  .erow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;text-align:start}
+  .erow label{font-size:15.5px;font-weight:700;flex:1}
+  .erow .times{display:flex;gap:6px}
+  .erow input[type="time"],.erow input[type="number"]{font-family:inherit;font-size:15px;padding:6px 7px;border-radius:9px;border:1px solid #c9a227;background:#06392b;color:#fff;direction:ltr;width:112px}
+  .erow input[type="number"]{width:80px}
+  .box textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.75;padding:9px;border-radius:10px;border:1px solid #c9a227;background:#06392b;color:#fff;resize:vertical;margin-top:6px;text-align:start}
+  .check{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:15px}
+  .check label{display:flex;gap:6px;align-items:center;cursor:pointer}
   .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
-  .chips button{margin:0;background:none;border:1px solid #c9a227;color:#f3d97b;padding:6px 16px}
+  .chips button{margin:0;background:none;border:1px solid #c9a227;color:#f3d97b;padding:6px 15px}
   .chips button.sel{background:#c9a227;color:#06392b}
-
-  .fbitem{background:rgba(255,255,255,.08);border:1px solid rgba(243,217,123,.35);border-radius:12px;padding:10px 14px;margin-top:10px;line-height:1.8}
+  .fbitem{background:rgba(255,255,255,.08);border:1px solid rgba(243,217,123,.35);border-radius:12px;padding:10px 14px;margin-top:10px;line-height:1.8;text-align:start}
   .fbitem .who{color:#f3d97b;font-weight:700}
   .fbitem .reply{color:#a7e8c5;margin-top:4px}
   .fbitem .chips{justify-content:flex-start}
-  .fbitem .chips button{font-size:13px;padding:4px 12px}
+  .fbitem .chips button{font-size:13px;padding:4px 11px}
+  .qarrow{font-size:74px;line-height:1.25;color:#f3d97b;display:inline-block;transition:transform .25s}
+  @media (max-width:390px){.heads,.strip{grid-template-columns:1.15fr .8fr .8fr .9fr;padding-inline:10px}.pname{font-size:18px}.ptime{font-size:15.5px}.extras{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+<div class="skyline" aria-hidden="true"><svg viewBox="0 0 800 200" preserveAspectRatio="none"><path fill="#02150f" d="M0,200 L0,150 L90,150 L90,95 L105,95 L112,55 L119,95 L134,95 L134,150 L250,150 C250,105 300,88 340,70 C380,88 430,105 430,150 L560,150 L560,100 L575,100 L582,60 L589,100 L604,100 L604,150 L800,150 L800,200 Z"/><circle cx="340" cy="58" r="7" fill="#f3d97b"/></svg></div>
 <main class="chart">
-  <button class="dots" id="dots" aria-label="مینو">⋮</button>
+  <div class="topbar">
+    <div class="langs" id="langs">
+      <button data-lang="ur">اردو</button><button data-lang="hi">हिन्दी</button><button data-lang="en">English</button><button data-lang="ar">العربية</button>
+    </div>
+    <button class="dots" id="dots" aria-label="Menu">⋮</button>
+  </div>
   <div class="menu" id="menu">
-    <button id="mShare">شیئر کریں</button>
-    <button id="mScreen">ویجٹ لگائیں</button>
-    <button id="mEdit">اوقات و مسجد تبدیل کریں</button>
-    <button id="mRefresh">ریفریش کریں</button>
-    <button id="mUpdate">اپڈیٹ چیک کریں</button>
-    <button id="mFeedback">رائے دیں</button>
-    <button id="mAbout">بنانے والے کے بارے میں</button>
+    <button id="mShare"></button>
+    <button id="mScreen"></button>
+    <button id="mEdit"></button>
+    <button id="mQibla"></button>
+    <button id="mTasbih"></button>
+    <button id="mRefresh"></button>
+    <button id="mUpdate"></button>
+    <button id="mFeedback"></button>
+    <button id="mAbout"></button>
   </div>
 
-  <h1>اوقاتِ نماز کا چارٹ</h1>
+  <h1 id="title"></h1>
   <div class="mosque" id="mosque"></div>
   <div class="address" id="address"></div>
-  <div class="reminder">یاددہانی: ہر نماز سے 10 و 5 منٹ پہلے</div>
+  <div class="daterow"><span id="gdate"></span><span id="hdate"></span><span class="clock" id="clock"></span></div>
   <div class="next">
     <div class="next-label" id="nextLabel"></div>
+    <div class="count" id="count"></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
   </div>
+  <div class="heads" id="heads"></div>
   <div id="strips"></div>
+  <div class="extras" id="extras"></div>
+  <div class="reminder" id="reminderLine"></div>
   <div class="foot">
-    <div>آخری اپڈیٹ: <span id="updated"></span></div>
-    <div class="name" id="waName" style="cursor:pointer">محمد ذاکر ساحل</div>
+    <div><span id="updatedLabel"></span>: <span id="updated"></span></div>
+    <div class="owner" id="owner" title=""></div>
   </div>
 </main>
+
 <div class="modal" id="fbModal"><div class="box">
-  <h2>اپنی قیمتی رائے دیں</h2>
+  <h2 id="fbTitle"></h2>
   <div class="chips" id="fbChips">
     <button data-r="بہت خوب ماشاءاللہ">بہت خوب ماشاءاللہ</button>
     <button data-r="بہتر">بہتر</button>
     <button data-r="ٹھیک ہے">ٹھیک ہے</button>
   </div>
-  <textarea id="fbName" rows="1" placeholder="آپ کا نام (اختیاری)"></textarea>
-  <textarea id="fbText" rows="3" placeholder="اپنی رائے یہاں لکھیں…" style="margin-top:8px"></textarea>
-  <div id="fbList" style="margin-top:14px;text-align:right;max-height:38vh;overflow:auto"></div>
-  <button id="fbSend">رائے بھیجیں</button>
-  <button id="fbClose" class="ghost">بند کریں</button>
+  <textarea id="fbName" rows="1"></textarea>
+  <textarea id="fbText" rows="3" style="margin-top:8px"></textarea>
+  <div id="fbList" style="margin-top:14px;max-height:38vh;overflow:auto"></div>
+  <button id="fbSend"></button>
+  <button id="fbClose" class="ghost"></button>
 </div></div>
 
 <div class="modal" id="editModal"><div class="box">
-  <h2>اوقات تبدیل کریں</h2>
+  <h2 id="editTitle"></h2>
   <div id="editRows"></div>
-  <button id="editSave">محفوظ کریں</button>
-  <button id="editReset" class="ghost">اصل اوقات</button>
-  <button id="editClose" class="ghost">بند کریں</button>
+  <button id="editSave"></button>
+  <button id="editReset" class="ghost"></button>
+  <button id="editClose" class="ghost"></button>
 </div></div>
 
 <div class="modal" id="modal"><div class="box">
   <h2 id="modalTitle"></h2>
   <div id="modalBody"></div>
-  <button id="modalClose">بند کریں</button>
+  <button id="modalClose"></button>
 </div></div>
 
 <script>
-const FALLBACK = {
-  mosque: "مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم",
-  address: "ہوڈل روڈ، نوح میوات، ہریانہ، الہند",
-  updated: "20 دسمبر 2026",
-  prayers: [
-    {name:"فجر", time:"06:40"},
-    {name:"ظہر", time:"14:00"},
-    {name:"عصر", time:"16:15"},
-    {name:"مغرب", time:"17:35"},
-    {name:"عشاء", time:"19:45"}
-  ]
+const APP_VERSION = "1.4.0";
+const KEYS = ["fajr","zuhr","asr","maghrib","isha"];
+const NAMES = {
+  fajr:{ur:"فجر",hi:"फ़ज्र",en:"Fajr",ar:"الفجر"}, zuhr:{ur:"ظہر",hi:"ज़ुहर",en:"Zuhr",ar:"الظهر"},
+  asr:{ur:"عصر",hi:"असर",en:"Asr",ar:"العصر"}, maghrib:{ur:"مغرب",hi:"मग़रिब",en:"Maghrib",ar:"المغرب"},
+  isha:{ur:"عشاء",hi:"इशा",en:"Isha",ar:"العشاء"}
 };
-const TIMES_URL = "https://raw.githubusercontent.com/alhilaltrustindia-ai/auqat-e-namaz-app/main/www/times.json";
-let data = FALLBACK;
+const T = {
+  ur:{dir:"rtl",locale:"ur-PK",title:"اوقاتِ نماز کا چارٹ",share:"شیئر کریں",widget:"ویجٹ لگائیں",edit:"اوقات، مسجد و اپنا نام تبدیل کریں",qibla:"قبلہ کی سمت",tasbih:"تسبیح",refresh:"ریفریش کریں",update:"اپڈیٹ چیک کریں",feedback:"رائے دیں",about:"بنانے والے کے بارے میں",close:"بند کریں",save:"محفوظ کریں",reset:"اصل اوقات",prayer:"نماز",azan:"اذان",jamaat:"جماعت",remind:"یاددہانی",next:"اگلی نماز",remain:"باقی",updated:"آخری اپڈیٹ",sunrise:"طلوعِ آفتاب",sunset:"غروبِ آفتاب",sehri:"سحری ختم",iftar:"افطار",juma:"جمعہ",yourName:"آپ کا نام (نیچے نظر آئے گا)",mosque:"مسجد / ادارہ",address:"ایڈرس",extras:"دیگر ضروری اوقات",reminders:"یاددہانی",minBefore:"منٹ پہلے",qiblaDeg:"قبلہ کا زاویہ (ڈگری)",ownInfo:"آپ کی معلومات",prayerTimes:"نماز کے اوقات (اذان / جماعت)",saved:"نئے اوقات اور آپ کی معلومات محفوظ ہو گئی ہیں۔ یاددہانی اور ویجٹ بھی انہی کے مطابق ہوں گے۔",editHint:"ہر صارف اپنی مسجد، اپنے اوقات اور اپنا نام یہاں لکھے — نیچے اسی کا نام نظر آئے گا۔",reminderLine:"یاددہانی: اذان پر اور جماعت سے 10 و 5 منٹ پہلے",fbTitle:"اپنی قیمتی رائے دیں",fbName:"آپ کا نام (اختیاری)",fbText:"اپنی رائے یہاں لکھیں…",fbSend:"رائے بھیجیں",hour:"گھنٹہ",minute:"منٹ"},
+  hi:{dir:"ltr",locale:"hi-IN",title:"नमाज़ के समय का चार्ट",share:"शेयर करें",widget:"विजेट लगाएँ",edit:"समय, मस्जिद और अपना नाम बदलें",qibla:"क़िबला की दिशा",tasbih:"तस्बीह",refresh:"रिफ्रेश करें",update:"अपडेट देखें",feedback:"राय दें",about:"बनाने वाले के बारे में",close:"बंद करें",save:"सहेजें",reset:"मूल समय",prayer:"नमाज़",azan:"अज़ान",jamaat:"जमात",remind:"याददिहानी",next:"अगली नमाज़",remain:"बाकी",updated:"आख़िरी अपडेट",sunrise:"सूर्योदय",sunset:"सूर्यास्त",sehri:"सहरी समाप्त",iftar:"इफ़्तार",juma:"जुमा",yourName:"आपका नाम (नीचे दिखेगा)",mosque:"मस्जिद / संस्था",address:"पता",extras:"अन्य ज़रूरी समय",reminders:"याददिहानी",minBefore:"मिनट पहले",qiblaDeg:"क़िबला कोण (डिग्री)",ownInfo:"आपकी जानकारी",prayerTimes:"नमाज़ के समय (अज़ान / जमात)",saved:"नए समय और आपकी जानकारी सहेज ली गई है। याददिहानी और विजेट भी इन्हीं के अनुसार होंगे।",editHint:"हर उपयोगकर्ता अपनी मस्जिद, अपने समय और अपना नाम यहाँ लिखे — नीचे उसी का नाम दिखेगा।",reminderLine:"याददिहानी: अज़ान पर और जमात से 10 व 5 मिनट पहले",fbTitle:"अपनी राय दें",fbName:"आपका नाम (वैकल्पिक)",fbText:"अपनी राय यहाँ लिखें…",fbSend:"राय भेजें",hour:"घंटा",minute:"मिनट"},
+  en:{dir:"ltr",locale:"en-IN",title:"Prayer Times Chart",share:"Share",widget:"Add widget",edit:"Edit times, mosque & your name",qibla:"Qibla direction",tasbih:"Tasbih counter",refresh:"Refresh",update:"Check for updates",feedback:"Give feedback",about:"About the maker",close:"Close",save:"Save",reset:"Original times",prayer:"Prayer",azan:"Azan",jamaat:"Jamaat",remind:"Reminder",next:"Next prayer",remain:"left",updated:"Last update",sunrise:"Sunrise",sunset:"Sunset",sehri:"Sehri ends",iftar:"Iftar",juma:"Juma",yourName:"Your name (shown at the bottom)",mosque:"Mosque / institution",address:"Address",extras:"Other important times",reminders:"Reminders",minBefore:"min before",qiblaDeg:"Qibla angle (degrees)",ownInfo:"Your details",prayerTimes:"Prayer times (Azan / Jamaat)",saved:"Your times and details are saved. Reminders and the widget will follow them.",editHint:"Every user writes their own mosque, times and name here — their own name appears at the bottom.",reminderLine:"Reminders: at Azan and 10 & 5 minutes before Jamaat",fbTitle:"Give your feedback",fbName:"Your name (optional)",fbText:"Write your feedback here…",fbSend:"Send feedback",hour:"hour",minute:"min"},
+  ar:{dir:"rtl",locale:"ar-EG",title:"جدول أوقات الصلاة",share:"مشاركة",widget:"إضافة الأداة",edit:"تعديل الأوقات والمسجد واسمك",qibla:"اتجاه القبلة",tasbih:"المسبحة",refresh:"تحديث",update:"التحقق من التحديث",feedback:"إبداء الرأي",about:"عن صانع التطبيق",close:"إغلاق",save:"حفظ",reset:"الأوقات الأصلية",prayer:"الصلاة",azan:"الأذان",jamaat:"الجماعة",remind:"التنبيه",next:"الصلاة القادمة",remain:"المتبقي",updated:"آخر تحديث",sunrise:"شروق الشمس",sunset:"غروب الشمس",sehri:"انتهاء السحور",iftar:"الإفطار",juma:"الجمعة",yourName:"اسمك (يظهر في الأسفل)",mosque:"المسجد / المؤسسة",address:"العنوان",extras:"أوقات مهمة أخرى",reminders:"التنبيهات",minBefore:"دقيقة قبل",qiblaDeg:"زاوية القبلة (بالدرجات)",ownInfo:"بياناتك",prayerTimes:"أوقات الصلاة (الأذان / الجماعة)",saved:"تم حفظ أوقاتك وبياناتك. ستتبع التنبيهات والأداة هذه الأوقات.",editHint:"يكتب كل مستخدم مسجده وأوقاته واسمه هنا، فيظهر اسمه في الأسفل.",reminderLine:"التنبيه: عند الأذان وقبل الجماعة بـ10 و5 دقائق",fbTitle:"شاركنا رأيك",fbName:"اسمك (اختياري)",fbText:"اكتب رأيك هنا…",fbSend:"إرسال الرأي",hour:"ساعة",minute:"دقيقة"}
+};
+const DEFAULTS = {
+  mosque:"مسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم",
+  address:"ہوڈل روڈ، نوح میوات، ہریانہ، الہند",
+  owner:"محمد ذاکر ساحل", updated:"20 دسمبر 2026", qibla:261,
+  reminders:[10,5],
+  prayers:[
+    {key:"fajr",azan:"",jamaat:"06:40"},{key:"zuhr",azan:"",jamaat:"14:00"},
+    {key:"asr",azan:"",jamaat:"16:15"},{key:"maghrib",azan:"",jamaat:"17:35"},
+    {key:"isha",azan:"",jamaat:"19:45"}],
+  extras:{sehri:"05:43",sunrise:"07:07",juma:"13:50",sunset:"17:28",iftar:"17:29"}
+};
+const DEFAULT_TR = {
+  mosque:{ar:"مسجد حاجي ميو خان | جامعة صديقية عين العلوم",hi:"मस्जिद हाजी मेओ ख़ाँ | जामिया सिद्दीक़िया ऐनुल उलूम",en:"Masjid Haji Meo Khan | Jamia Siddiqia Ainul Uloom"},
+  address:{ar:"طريق هودال، نوه ميوات، هريانا، الهند",hi:"होडल रोड, नूह मेवात, हरियाणा, भारत",en:"Hodal Road, Nuh Mewat, Haryana, India"},
+  owner:{ar:"محمد ذاكر ساحل",hi:"मोहम्मद ज़ाकिर साहिल",en:"Muhammad Zakir Sahil"},
+  updated:{ar:"20 ديسمبر 2026",hi:"20 दिसंबर 2026",en:"20 December 2026"}
+};
+const TIMES_URL="https://raw.githubusercontent.com/alhilaltrustindia-ai/auqat-e-namaz-app/main/www/times.json";
+const VERSION_URL="https://raw.githubusercontent.com/alhilaltrustindia-ai/auqat-e-namaz-app/main/www/version.json";
+let lang="ur";
+try{ lang=localStorage.getItem("lang")||"ur"; }catch(e){}
+if(!T[lang]) lang="ur";
+let data=JSON.parse(JSON.stringify(DEFAULTS));
 
-function mins(t){ const [h,m]=t.split(":").map(Number); return h*60+m; }
+function normalize(j){
+  const d=JSON.parse(JSON.stringify(DEFAULTS));
+  if(!j) return d;
+  if(j.mosque)d.mosque=j.mosque; if(j.address)d.address=j.address;
+  if(j.owner)d.owner=j.owner; if(j.updated)d.updated=j.updated;
+  if(j.qibla!==undefined)d.qibla=j.qibla;
+  if(Array.isArray(j.reminders))d.reminders=j.reminders;
+  if(j.extras)Object.assign(d.extras,j.extras);
+  if(Array.isArray(j.prayers)){
+    d.prayers=KEYS.map((k,i)=>{
+      const p=j.prayers.find(x=>x.key===k)||j.prayers[i]||{};
+      return {key:k,azan:p.azan||"",jamaat:p.jamaat||p.time||d.prayers[i].jamaat};
+    });
+  }
+  return d;
+}
+function mins(t){const[h,m]=String(t).split(":").map(Number);return h*60+m;}
 function fmt(t){
-  let [h,m]=t.split(":").map(Number);
-  const ap = h>=12 ? "PM" : "AM";
-  h = h%12 || 12;
+  if(!t)return "—";
+  let[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;
   return h+":"+String(m).padStart(2,"0")+" "+ap;
 }
 function fmtShort(total){
-  total = ((total%1440)+1440)%1440;
-  const h=Math.floor(total/60), m=total%60;
+  total=((total%1440)+1440)%1440;const h=Math.floor(total/60),m=total%60;
   return (h%12||12)+":"+String(m).padStart(2,"0");
 }
-function nowIST(){
-  const s = new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"});
-  const d = new Date(s);
-  return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60;
+function istNow(){
+  const s=new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"});
+  return new Date(s);
+}
+function shown(field){
+  const v=data[field];
+  if(lang!=="ur"&&v===DEFAULTS[field]&&DEFAULT_TR[field])return DEFAULT_TR[field][lang];
+  return v;
+}
+function applyLang(){
+  const t=T[lang];
+  document.documentElement.lang=lang;document.documentElement.dir=t.dir;
+  document.title=t.title;
+  document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("sel",b.dataset.lang===lang));
+  const map={title:t.title,mShare:t.share,mScreen:t.widget,mEdit:t.edit,mQibla:t.qibla,mTasbih:t.tasbih,mRefresh:t.refresh,mUpdate:t.update,mFeedback:t.feedback,mAbout:t.about,reminderLine:t.reminderLine,updatedLabel:t.updated,modalClose:t.close,fbTitle:t.fbTitle,fbSend:t.fbSend,fbClose:t.close,editTitle:t.edit,editSave:t.save,editReset:t.reset,editClose:t.close};
+  for(const id in map){const el=document.getElementById(id);if(el)el.textContent=map[id];}
+  document.getElementById("fbName").placeholder=t.fbName;
+  document.getElementById("fbText").placeholder=t.fbText;
+  document.getElementById("heads").innerHTML="<span>"+t.prayer+"</span><span>"+t.azan+"</span><span>"+t.jamaat+"</span><span>"+t.remind+"</span>";
 }
 function render(){
-  document.getElementById("mosque").textContent = data.mosque;
-  document.getElementById("address").textContent = data.address;
-  document.getElementById("updated").textContent = data.updated;
-  const now = nowIST();
-  const times = data.prayers.map(p=>mins(p.time));
-  let nextIdx = times.findIndex(t=>t>now);
-  let prev, next;
-  if(nextIdx===-1){ nextIdx=0; prev=times[times.length-1]-1440; next=times[0]+1440; }
-  else { next=times[nextIdx]; prev= nextIdx===0 ? times[times.length-1]-1440 : times[nextIdx-1]; }
-  const remain = Math.max(0, Math.round(next-now));
-  const rh = Math.floor(remain/60), rm = remain%60;
-  const remainText = rh>0 ? rh+" گھنٹہ "+rm+" منٹ" : rm+" منٹ";
-  document.getElementById("nextLabel").textContent =
-    "اگلی نماز: "+data.prayers[nextIdx].name+" — باقی "+remainText;
-  const pct = Math.min(100, Math.max(0, (now-prev)/(next-prev)*100));
-  document.getElementById("fill").style.width = pct+"%";
-  document.getElementById("strips").innerHTML = data.prayers.map((p,i)=>{
-    const t = mins(p.time);
+  applyLang();
+  const t=T[lang],nowD=istNow();
+  const now=nowD.getHours()*60+nowD.getMinutes()+nowD.getSeconds()/60;
+  document.getElementById("mosque").textContent=shown("mosque");
+  document.getElementById("address").textContent=shown("address");
+  document.getElementById("updated").textContent=shown("updated");
+  document.getElementById("owner").textContent=shown("owner")||t.yourName;
+  try{
+    document.getElementById("gdate").textContent=new Intl.DateTimeFormat(t.locale,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date());
+    document.getElementById("hdate").textContent=new Intl.DateTimeFormat(t.locale+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date());
+  }catch(e){}
+  document.getElementById("clock").textContent=fmt(String(nowD.getHours()).padStart(2,"0")+":"+String(nowD.getMinutes()).padStart(2,"0"));
+  const times=data.prayers.map(p=>mins(p.jamaat));
+  let nextIdx=times.findIndex(x=>x>now),prev,next;
+  if(nextIdx===-1){nextIdx=0;prev=times[4]-1440;next=times[0]+1440;}
+  else{next=times[nextIdx];prev=nextIdx===0?times[4]-1440:times[nextIdx-1];}
+  const remainSec=Math.max(0,Math.round((next-now)*60));
+  const rh=Math.floor(remainSec/3600),rm=Math.floor(remainSec%3600/60),rs=remainSec%60;
+  document.getElementById("nextLabel").innerHTML=t.next+": <b>"+NAMES[KEYS[nextIdx]][lang]+"</b> — "+fmt(data.prayers[nextIdx].jamaat)+" • "+t.remain;
+  document.getElementById("count").textContent=(rh>0?rh+":":"")+String(rm).padStart(2,"0")+":"+String(rs).padStart(2,"0");
+  const pct=Math.min(100,Math.max(0,(now-prev)/(next-prev)*100));
+  const fill=document.getElementById("fill");
+  fill.style.width=pct+"%";
+  fill.parentElement.style.direction=t.dir;
+  fill.style.marginInlineStart="0";
+  document.getElementById("strips").innerHTML=data.prayers.map((p,i)=>{
+    const jt=mins(p.jamaat);
+    const rems=(data.reminders||[]).slice().sort((a,b)=>b-a).map(b=>fmtShort(jt-b)).join(" • ")||"—";
     return '<div class="strip'+(i===nextIdx?" active":"")+'">'
-      +'<div class="pname">'+p.name+'</div>'
-      +'<div class="ptime">'+fmt(p.time)+'</div>'
-      +'<div class="premind"><small>یاددہانی</small>'+fmtShort(t-10)+" • "+fmtShort(t-5)+'</div>'
-      +'</div>';
+      +'<div class="pname">'+NAMES[p.key][lang]+'</div>'
+      +'<div class="ptime dim">'+fmt(p.azan)+'</div>'
+      +'<div class="ptime">'+fmt(p.jamaat)+'</div>'
+      +'<div class="premind">'+rems+'</div></div>';
   }).join("");
+  const ex=[["sehri",t.sehri],["sunrise",t.sunrise],["juma",t.juma],["sunset",t.sunset],["iftar",t.iftar]];
+  document.getElementById("extras").innerHTML=ex.map(([k,label])=>
+    '<div class="extra"><small>'+label+'</small><b>'+fmt(data.extras[k])+'</b></div>').join("");
+}
+async function syncWidget(){
+  try{
+    const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetSync;
+    if(!P)return;
+    await P.save({json:JSON.stringify({lang:lang,mosque:shown("mosque"),address:shown("address"),owner:shown("owner"),updated:shown("updated"),reminders:data.reminders,prayers:data.prayers,extras:data.extras})});
+  }catch(e){}
 }
 async function scheduleNotifications(){
   try{
-    const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-    if(!LN) return;
-    const perm = await LN.requestPermissions();
-    if(perm.display !== "granted") return;
-    const pending = await LN.getPending();
-    if(pending.notifications.length) await LN.cancel({notifications: pending.notifications});
-    const list = [];
-    let id = 1;
+    const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+    if(!LN)return;
+    const perm=await LN.requestPermissions();
+    if(perm.display!=="granted")return;
+    const pending=await LN.getPending();
+    if(pending.notifications.length)await LN.cancel({notifications:pending.notifications});
+    const t=T[lang],list=[];let id=1;
     for(const p of data.prayers){
-      for(const before of [10,5]){
-        const t = mins(p.time)-before;
-        list.push({
-          id: id++,
-          title: "اوقاتِ نماز",
-          body: p.name+" کی جماعت میں "+before+" منٹ باقی ہیں۔ جماعت "+fmt(p.time)+" پر ہے۔",
-          schedule: { on: { hour: Math.floor(t/60), minute: t%60 }, repeats: true, allowWhileIdle: true }
-        });
+      const name=NAMES[p.key][lang];
+      if(p.azan){
+        const at=mins(p.azan);
+        list.push({id:id++,title:t.title,body:name+" — "+t.azan+" "+fmt(p.azan),schedule:{on:{hour:Math.floor(at/60),minute:at%60},repeats:true,allowWhileIdle:true}});
+      }
+      for(const before of (data.reminders||[])){
+        const at=mins(p.jamaat)-before;
+        const body=lang==="ur"?name+" کی جماعت میں "+before+" منٹ باقی ہیں۔ جماعت "+fmt(p.jamaat)+" پر ہے۔"
+          :lang==="hi"?name+" की जमात में "+before+" मिनट बाकी हैं। जमात "+fmt(p.jamaat)+" पर है।"
+          :lang==="ar"?"تبقى "+before+" دقيقة على جماعة "+name+" في "+fmt(p.jamaat)+"."
+          :before+" minutes left for "+name+" Jamaat at "+fmt(p.jamaat)+".";
+        list.push({id:id++,title:t.title,body:body,schedule:{on:{hour:Math.floor(((at%1440)+1440)%1440/60),minute:((at%60)+60)%60},repeats:true,allowWhileIdle:true}});
       }
     }
-    await LN.schedule({ notifications: list });
-  }catch(e){ /* notifications are best-effort */ }
+    if(list.length)await LN.schedule({notifications:list});
+  }catch(e){}
 }
-async function load(){
-  try{ const c=localStorage.getItem("customTimes"); if(c){ data=JSON.parse(c); render(); scheduleNotifications(); return; } }catch(e){}
+async function load(force){
+  let custom=null;
+  try{custom=localStorage.getItem("customTimes");}catch(e){}
+  if(custom&&!force){data=normalize(JSON.parse(custom));render();scheduleNotifications();syncWidget();return;}
   render();
   try{
-    const r = await fetch(TIMES_URL, {cache:"no-store"});
-    if(r.ok){ const j = await r.json(); if(j && j.prayers) data = j; }
-  }catch(e){ /* offline: keep embedded times */ }
-  render();
-  scheduleNotifications();
+    const r=await fetch(TIMES_URL,{cache:"no-store"});
+    if(r.ok){const j=await r.json();if(j&&j.prayers){const keep={owner:data.owner};data=normalize(j);if(custom)data.owner=normalize(JSON.parse(custom)).owner;}}
+  }catch(e){}
+  render();scheduleNotifications();syncWidget();
 }
-
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;
+  try{localStorage.setItem("lang",lang);}catch(e){}
+  render();scheduleNotifications();syncWidget();
+});
 const menu=document.getElementById("menu");
 document.getElementById("dots").onclick=e=>{e.stopPropagation();menu.classList.toggle("open");};
 document.addEventListener("click",()=>menu.classList.remove("open"));
@@ -216,81 +338,140 @@ function showModal(title,body){
 }
 document.getElementById("modalClose").onclick=()=>modal.classList.remove("open");
 modal.onclick=e=>{if(e.target===modal)modal.classList.remove("open");};
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 document.getElementById("mShare").onclick=async()=>{
-  const text="🕌 اوقاتِ نماز کا چارٹ\nمسجد حاجی میؤ خاں | جامعہ صدیقیہ عین العلوم، نوح\nچارٹ دیکھنے کے لیے لنک کھولیں:\nhttps://muse.ai/s/wqti-nmz-kh-chrtt-xbxl6xzxjpwxlxj51/CA8QLgbiT8GZDkBaypIIjWhdnn6qKTK9e-4dZfwsfj4\n— محمد ذاکر ساحل";
+  const t=T[lang];
+  const lines=data.prayers.map(p=>NAMES[p.key][lang]+": "+(p.azan?t.azan+" "+fmt(p.azan)+" • ":"")+t.jamaat+" "+fmt(p.jamaat)).join("\n");
+  const text="🕌 "+t.title+"\n"+shown("mosque")+"\n"+shown("address")+"\n"+lines+"\n"+t.sunrise+" "+fmt(data.extras.sunrise)+" • "+t.juma+" "+fmt(data.extras.juma)+" • "+t.iftar+" "+fmt(data.extras.iftar)+"\n— "+shown("owner");
   try{
     const Share=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
-    if(Share){ await Share.share({title:"اوقاتِ نماز کا چارٹ",text}); return; }
-    if(navigator.share){ await navigator.share({title:"اوقاتِ نماز کا چارٹ",text}); return; }
+    if(Share){await Share.share({title:t.title,text:text});return;}
+    if(navigator.share){await navigator.share({title:t.title,text:text});return;}
     await navigator.clipboard.writeText(text);
-    showModal("شیئر کریں","پیغام copy ہو گیا ہے، جہاں چاہیں paste کر کے بھیج دیں۔");
+    showModal(t.share,lang==="ur"?"پیغام copy ہو گیا ہے۔":lang==="hi"?"संदेश copy हो गया है।":lang==="ar"?"تم نسخ الرسالة.":"Message copied.");
   }catch(e){}
 };
 document.getElementById("mScreen").onclick=()=>{
-  showModal("ویجٹ لگائیں","ہوم اسکرین پر خالی جگہ دیر تک دبائیں، پھر <b>Widgets</b> منتخب کریں، فہرست میں <b>اوقاتِ نماز</b> کا ویجٹ چن کر اسکرین پر کھینچ لائیں۔<br>چارٹ ہر وقت اسکرین پر نظر آئے گا اور اسے دبانے سے ایپ کھل جائے گی۔");
+  const t=T[lang];
+  showModal(t.widget,lang==="ur"?"ہوم اسکرین پر خالی جگہ دیر تک دبائیں، <b>Widgets</b> منتخب کریں، پھر <b>اوقاتِ نماز</b> کا ویجٹ اسکرین پر کھینچ لائیں۔ ویجٹ شفاف ہے، پس منظر نظر آتا رہے گا، اور نیچے آپ کا اپنا نام ہوگا۔"
+    :lang==="hi"?"होम स्क्रीन पर खाली जगह देर तक दबाएँ, <b>Widgets</b> चुनें, फिर <b>اوقاتِ نماز</b> विजेट स्क्रीन पर खींच लाएँ। विजेट पारदर्शी है, पृष्ठभूमि दिखती रहेगी और नीचे आपका अपना नाम होगा।"
+    :lang==="ar"?"اضغط مطولاً على مكان فارغ في الشاشة الرئيسية، واختر <b>الأدوات</b>، ثم اسحب أداة <b>أوقات الصلاة</b> إلى الشاشة. الأداة شفافة، فتظهر الخلفية، ويظهر اسمك في الأسفل."
+    :"Long-press an empty place on the home screen, choose <b>Widgets</b>, then drag the <b>Prayer Times</b> widget onto the screen. It is translucent, your wallpaper shows through, and your own name appears at the bottom.");
+};
+document.getElementById("mRefresh").onclick=async()=>{
+  const t=T[lang];await load(true);
+  showModal(t.refresh,lang==="ur"?"تازہ اوقات لوڈ ہو گئے۔ آخری اپڈیٹ: "+shown("updated"):lang==="hi"?"ताज़ा समय लोड हो गए। आख़िरी अपडेट: "+shown("updated"):lang==="ar"?"تم تحميل أحدث الأوقات. آخر تحديث: "+shown("updated"):"Latest times loaded. Last update: "+shown("updated"));
+};
+document.getElementById("mUpdate").onclick=async()=>{
+  const t=T[lang];
+  try{
+    const r=await fetch(VERSION_URL,{cache:"no-store"});const j=await r.json();
+    const newer=j&&j.version&&j.version!==APP_VERSION;
+    showModal(t.update,(lang==="ur"?"موجودہ ورژن: ":lang==="hi"?"मौजूदा संस्करण: ":lang==="ar"?"الإصدار الحالي: ":"Current version: ")+APP_VERSION+"<br>"+(newer?(lang==="ur"?"نیا ورژن دستیاب ہے: ":lang==="hi"?"नया संस्करण उपलब्ध है: ":lang==="ar"?"يتوفر إصدار جديد: ":"New version available: ")+esc(j.version):(lang==="ur"?"یہی تازہ ترین ورژن ہے۔":lang==="hi"?"यही नवीनतम संस्करण है।":lang==="ar"?"هذا هو أحدث إصدار.":"This is the latest version.")));
+  }catch(e){showModal(t.update,lang==="ur"?"انٹرنیٹ سے رابطہ نہیں ہو سکا۔":lang==="hi"?"इंटरनेट से संपर्क नहीं हो सका।":lang==="ar"?"تعذر الاتصال بالإنترنت.":"Could not reach the internet.");}
+};
+document.getElementById("mQibla").onclick=()=>{
+  const t=T[lang],deg=Number(data.qibla)||261;
+  showModal(t.qibla,'<span class="qarrow" id="qArrow">➤</span><div>'+t.qibla+": <b>"+deg+"°</b></div><div id='qNote' style='font-size:14px;color:#d8efe4'></div>");
+  const arrow=document.getElementById("qArrow"),note=document.getElementById("qNote");
+  arrow.style.transform="rotate("+(deg-90)+"deg)";
+  note.textContent=lang==="ur"?"فون کو سیدھا رکھ کر گھمائیں؛ تیر قبلہ کی سمت دکھائے گا۔":lang==="hi"?"फ़ोन को सीधा रखकर घुमाएँ; तीर क़िबला की दिशा दिखाएगा।":lang==="ar"?"أمسك الهاتف مستوياً وأدره؛ سيشير السهم إلى القبلة.":"Hold the phone flat and turn; the arrow points to the Qibla.";
+  const handler=e=>{
+    let heading=null;
+    if(e.webkitCompassHeading!==undefined)heading=e.webkitCompassHeading;
+    else if(e.alpha!==null)heading=360-e.alpha;
+    if(heading!==null)arrow.style.transform="rotate("+(deg-heading-90)+"deg)";
+  };
+  window.removeEventListener("deviceorientation",handler);
+  window.addEventListener("deviceorientation",handler);
+};
+let tasbih=0;
+document.getElementById("mTasbih").onclick=()=>{
+  const t=T[lang];
+  showModal(t.tasbih,'<div style="font-size:54px;font-weight:700;color:#f3d97b" id="tasCount">'+tasbih+'</div><button id="tasTap" style="font-size:19px;padding:14px 44px">+1</button><br><button id="tasReset" class="ghost">0</button>');
+  document.getElementById("tasTap").onclick=()=>{tasbih++;document.getElementById("tasCount").textContent=tasbih;if(navigator.vibrate&&tasbih%33===0)navigator.vibrate(80);};
+  document.getElementById("tasReset").onclick=()=>{tasbih=0;document.getElementById("tasCount").textContent=0;};
 };
 document.getElementById("mAbout").onclick=()=>{
-  showModal("بنانے والے کے بارے میں",'<div class="big">محمد ذاکر ساحل</div><div class="big">صدر الھلال دینیات اکیڈمی</div>مدرس جامعہ صدیقیہ عین العلوم نوح<br>منتظم بزمِ قرآن | اربابِ مکاتب<div style="margin-top:14px;font-weight:700;color:#f3d97b">رابطہ کریں<a href="tel:+919813750532" aria-label="کال" style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#c9a227;align-items:center;justify-content:center;margin-inline-start:10px;vertical-align:middle"><svg width="22" height="22" viewBox="0 0 24 24" fill="#06392b"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.4 21 3 13.6 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></a><a href="https://wa.me/919813750532" aria-label="واٹس ایپ" style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#25d366;align-items:center;justify-content:center;margin-inline-start:10px;vertical-align:middle"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.24-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg></a></div>');
+  const t=T[lang];
+  const intro=lang==="ur"?'<div class="big">محمد ذاکر ساحل</div><div class="big">صدر الھلال دینیات اکیڈمی</div>مدرس جامعہ صدیقیہ عین العلوم نوح<br>منتظم بزمِ قرآن | اربابِ مکاتب'
+    :lang==="hi"?'<div class="big">मोहम्मद ज़ाकिर साहिल</div><div class="big">अध्यक्ष, अल-हिलाल दीनियात अकादमी</div>शिक्षक, जामिया सिद्दीक़िया ऐनुल उलूम, नूह<br>संगठक, बज़्म-ए-क़ुरआन | अरबाब-ए-मकातिब'
+    :lang==="ar"?'<div class="big">محمد ذاكر ساحل</div><div class="big">رئيس أكاديمية الهلال للتعليم الديني</div>مدرس بجامعة صديقية عين العلوم، نوه<br>منظم بزم القرآن | أرباب المكاتب'
+    :'<div class="big">Muhammad Zakir Sahil</div><div class="big">President, Al-Hilal Deeniyat Academy</div>Teacher, Jamia Siddiqia Ainul Uloom, Nuh<br>Organiser, Bazm-e-Quran | Arbab-e-Makatib';
+  showModal(t.about,intro+'<div style="margin-top:14px;font-weight:700;color:#f3d97b">'+(lang==="ur"?"رابطہ کریں":lang==="hi"?"संपर्क करें":lang==="ar"?"تواصل معنا":"Contact")
+    +'<a href="tel:+919813750532" aria-label="Call" style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#c9a227;align-items:center;justify-content:center;margin-inline-start:10px;vertical-align:middle"><svg width="22" height="22" viewBox="0 0 24 24" fill="#06392b"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.4 21 3 13.6 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></a>'
+    +'<a href="https://wa.me/919813750532" aria-label="WhatsApp" style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#25d366;align-items:center;justify-content:center;margin-inline-start:10px;vertical-align:middle"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.24-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg></a></div>');
 };
-
 const editModal=document.getElementById("editModal");
-document.getElementById("mEdit").onclick=()=>{
+function openEdit(){
+  const t=T[lang];
   document.getElementById("editRows").innerHTML=
-    '<div class="erow"><label>مسجد / ادارہ</label></div><textarea id="eMosque" rows="2">'+data.mosque+'</textarea>'
-    +'<div class="erow"><label>ایڈرس</label></div><textarea id="eAddress" rows="2">'+data.address+'</textarea>'
-    +data.prayers.map((p,i)=>
-    '<div class="erow"><label>'+p.name+'</label><input type="time" id="et'+i+'" value="'+p.time+'"></div>').join("");
+    '<div style="font-size:14px;color:#d8efe4">'+t.editHint+'</div>'
+    +'<div class="sect">'+t.ownInfo+'</div>'
+    +'<div class="erow"><label>'+t.yourName+'</label></div><textarea id="eOwner" rows="1">'+esc(data.owner)+'</textarea>'
+    +'<div class="erow"><label>'+t.mosque+'</label></div><textarea id="eMosque" rows="2">'+esc(data.mosque)+'</textarea>'
+    +'<div class="erow"><label>'+t.address+'</label></div><textarea id="eAddress" rows="2">'+esc(data.address)+'</textarea>'
+    +'<div class="sect">'+t.prayerTimes+'</div>'
+    +data.prayers.map((p,i)=>'<div class="erow"><label>'+NAMES[p.key][lang]+'</label><span class="times"><input type="time" id="ea'+i+'" value="'+p.azan+'" aria-label="'+t.azan+'"><input type="time" id="ej'+i+'" value="'+p.jamaat+'" aria-label="'+t.jamaat+'"></span></div>').join("")
+    +'<div class="sect">'+t.extras+'</div>'
+    +[["sehri",t.sehri],["sunrise",t.sunrise],["juma",t.juma],["sunset",t.sunset],["iftar",t.iftar]].map(([k,label])=>
+      '<div class="erow"><label>'+label+'</label><input type="time" id="ex-'+k+'" value="'+(data.extras[k]||"")+'"></div>').join("")
+    +'<div class="sect">'+t.reminders+'</div>'
+    +'<div class="check"><label><input type="checkbox" id="rem10" '+(data.reminders.includes(10)?"checked":"")+'> 10 '+t.minBefore+'</label>'
+    +'<label><input type="checkbox" id="rem5" '+(data.reminders.includes(5)?"checked":"")+'> 5 '+t.minBefore+'</label></div>'
+    +'<div class="erow"><label>'+t.qiblaDeg+'</label><input type="number" id="eQibla" min="0" max="359" value="'+(data.qibla||261)+'"></div>';
   editModal.classList.add("open");
-};
+}
+document.getElementById("mEdit").onclick=openEdit;
+document.getElementById("owner").onclick=openEdit;
 document.getElementById("editClose").onclick=()=>editModal.classList.remove("open");
 document.getElementById("editSave").onclick=()=>{
+  data.owner=document.getElementById("eOwner").value.trim();
   data.mosque=document.getElementById("eMosque").value.trim()||data.mosque;
   data.address=document.getElementById("eAddress").value.trim()||data.address;
-  data.prayers=data.prayers.map((p,i)=>({name:p.name,time:document.getElementById("et"+i).value||p.time}));
-  try{ localStorage.setItem("customTimes",JSON.stringify(data)); }catch(e){}
-  editModal.classList.remove("open"); render(); scheduleNotifications();
-  showModal("اوقات تبدیل کریں","نئے اوقات محفوظ ہو گئے ہیں اور یاددہانی بھی انہی کے مطابق آئے گی۔");
+  data.prayers=data.prayers.map((p,i)=>({key:p.key,azan:document.getElementById("ea"+i).value,jamaat:document.getElementById("ej"+i).value||p.jamaat}));
+  for(const k of ["sehri","sunrise","juma","sunset","iftar"])data.extras[k]=document.getElementById("ex-"+k).value;
+  data.reminders=[];
+  if(document.getElementById("rem10").checked)data.reminders.push(10);
+  if(document.getElementById("rem5").checked)data.reminders.push(5);
+  data.qibla=Number(document.getElementById("eQibla").value)||261;
+  try{localStorage.setItem("customTimes",JSON.stringify(data));}catch(e){}
+  editModal.classList.remove("open");render();scheduleNotifications();syncWidget();
+  showModal(T[lang].edit,T[lang].saved);
 };
 document.getElementById("editReset").onclick=()=>{
-  try{ localStorage.removeItem("customTimes"); }catch(e){}
-  data=JSON.parse(JSON.stringify(FALLBACK));
-  editModal.classList.remove("open"); load();
+  try{localStorage.removeItem("customTimes");}catch(e){}
+  data=JSON.parse(JSON.stringify(DEFAULTS));
+  editModal.classList.remove("open");load(true);
 };
-
 let fbRating="";
 document.querySelectorAll("#fbChips button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#fbChips button").forEach(x=>x.classList.remove("sel"));
-  b.classList.add("sel"); fbRating=b.dataset.r;
+  b.classList.add("sel");fbRating=b.dataset.r;
 });
 const fbModal=document.getElementById("fbModal");
 const FB_URL="https://mantledb.sh/v2/auqat-namaz-fb-11dd8d15e48d68a0/feedback";
 let fbItems=[];
-function esc(t){return String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 async function fbLoad(){
   const list=document.getElementById("fbList");
-  list.innerHTML='<div class="fbitem">رائے لوڈ ہو رہی ہے…</div>';
-  try{
-    const r=await fetch(FB_URL,{cache:"no-store"});
-    const j=await r.json();
-    fbItems=(j&&j.items)||[];
-  }catch(e){ fbItems=[]; }
+  list.innerHTML='<div class="fbitem">…</div>';
+  try{const r=await fetch(FB_URL,{cache:"no-store"});const j=await r.json();fbItems=(j&&j.items)||[];}
+  catch(e){fbItems=[];}
   fbRender();
 }
 function fbRender(){
   const list=document.getElementById("fbList");
-  if(!fbItems.length){ list.innerHTML='<div class="fbitem">ابھی کوئی رائے نہیں آئی۔ پہلی رائے آپ دیں۔</div>'; return; }
+  if(!fbItems.length){list.innerHTML='<div class="fbitem">—</div>';return;}
   const replies=["ماشاءاللہ","بہت خوب","آپ کی رائے بہت اچھی لگی","شکریہ","جزاکم اللّٰہ"];
   list.innerHTML=fbItems.slice().reverse().map((it,ri)=>{
     const i=fbItems.length-1-ri;
-    return '<div class="fbitem"><span class="who">'+esc(it.name||"نامعلوم")+'</span>'
-      +(it.rating?' — '+esc(it.rating):'')
-      +'<div>'+esc(it.text)+'</div>'
-      +(it.reply?'<div class="reply">جواب: '+esc(it.reply)+'</div>':'')
+    return '<div class="fbitem"><span class="who">'+esc(it.name||"—")+'</span>'
+      +(it.rating?' — '+esc(it.rating):'')+'<div>'+esc(it.text)+'</div>'
+      +(it.reply?'<div class="reply">'+esc(it.reply)+'</div>':'')
       +'<div class="chips">'+replies.map(r=>'<button data-i="'+i+'" data-r="'+r+'">'+r+'</button>').join("")+'</div></div>';
   }).join("");
   list.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{
-    fbItems[Number(b.dataset.i)].reply=b.dataset.r;
-    await fbSave(); fbRender();
+    fbItems[Number(b.dataset.i)].reply=b.dataset.r;await fbSave();fbRender();
   });
 }
 async function fbSave(){
@@ -299,25 +480,17 @@ async function fbSave(){
 document.getElementById("mFeedback").onclick=()=>{fbModal.classList.add("open");fbLoad();};
 document.getElementById("fbClose").onclick=()=>fbModal.classList.remove("open");
 document.getElementById("fbSend").onclick=async()=>{
-  const t=document.getElementById("fbText").value.trim();
-  const name=document.getElementById("fbName").value.trim();
-  if(!t && !fbRating){ showModal("رائے دیں","براہ کرم اپنی رائے لکھیں۔"); return; }
+  const t=T[lang],text=document.getElementById("fbText").value.trim(),name=document.getElementById("fbName").value.trim();
+  if(!text&&!fbRating){showModal(t.feedback,t.fbText);return;}
   try{
-    const r=await fetch(FB_URL,{cache:"no-store"});
-    const j=await r.json(); fbItems=(j&&j.items)||[];
-    fbItems.push({name:name,rating:fbRating,text:t,reply:"",date:new Date().toISOString()});
-    await fbSave();
-    document.getElementById("fbText").value="";
-    fbRender();
-    showModal("رائے دیں","آپ کی رائے جمع ہو گئی ہے۔ جزاکم اللّٰہ");
-  }catch(e){
-    showModal("رائے دیں","انٹرنیٹ سے رابطہ نہیں ہو سکا، دوبارہ کوشش کریں۔");
-  }
+    const r=await fetch(FB_URL,{cache:"no-store"});const j=await r.json();fbItems=(j&&j.items)||[];
+    fbItems.push({name:name,rating:fbRating,text:text,reply:"",date:new Date().toISOString()});
+    await fbSave();document.getElementById("fbText").value="";fbRender();
+    showModal(t.feedback,lang==="ur"?"آپ کی رائے جمع ہو گئی ہے۔ جزاکم اللّٰہ":lang==="hi"?"आपकी राय दर्ज हो गई है। जज़ाकुमुल्लाह":lang==="ar"?"تم حفظ رأيك. جزاكم الله خيراً.":"Your feedback is saved. Jazakumullah.");
+  }catch(e){showModal(t.feedback,lang==="ur"?"انٹرنیٹ سے رابطہ نہیں ہو سکا، دوبارہ کوشش کریں۔":lang==="hi"?"इंटरनेट से संपर्क नहीं हो सका, फिर कोशिश करें।":lang==="ar"?"تعذر الاتصال بالإنترنت، حاول مرة أخرى.":"Could not reach the internet, please retry.");}
 };
-
-document.getElementById("waName").onclick=()=>{window.open("https://wa.me/919813750532","_system");};
 load();
-setInterval(render, 30000);
+setInterval(render,1000);
 </script>
 </body>
 </html>
