@@ -18,7 +18,7 @@ if "signingConfigs" not in s:
     g.write_text(s)
 import re as _re
 s = g.read_text()
-s = _re.sub(r"versionCode \d+", "versionCode 14", s)
-s = _re.sub(r'versionName "[^"]*"', 'versionName "1.4.2"', s)
+s = _re.sub(r"versionCode \d+", "versionCode 15", s)
+s = _re.sub(r'versionName "[^"]*"', 'versionName "1.4.3"', s)
 g.write_text(s)
 print("stable signing set")
